@@ -1372,6 +1372,17 @@ and later sets cursor at that point when you open that file.
                        (evil-define-key 'normal org-mode-map (kbd "SPC o T m"    ) 'orgtbl-mode                                    )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o T s"    ) 'org-table-sum                                  )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o T x"    ) 'org-table-export                               )
+
+                       ;; (evil-define-key 'normal org-mode-map (kbd "SPC t c"    ) 'orgtbl-create-or-convert-from-region        )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t t"    ) 'org-table-toggle-column-width                  )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t T"    ) 'org-table-transpose-table-at-point             )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t c"    ) 'org-table-toggle-coordinate-overlays           )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t i c"  ) 'org-table-insert-column                        )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t i r"  ) 'org-table-insert-row                           )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t m"    ) 'orgtbl-mode                                    )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t s"    ) 'org-table-sum                                  )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC t x"    ) 'org-table-export                               )
+
                        (evil-define-key 'normal org-mode-map (kbd "SPC o a"      ) 'org-attach                                     )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b ,"    ) 'org-babel-execute-subtree                      )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b d"    ) 'org-babel-detangle                             )
