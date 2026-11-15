@@ -320,10 +320,6 @@ mark or parenthesis.
   )
 #+end_src
 
-
-
-
-
 * Undo and Trash
 ** =vundo=: visual undo
 #+begin_src emacs-lisp
@@ -2283,12 +2279,17 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   (let ((outdir       (file-name-directory      path))
         (path_no_ext  (file-name-sans-extension path)))
     (async-shell-command
-     (format "lodraw %s.odg && libreoffice --headless --convert-to %s --outdir %s %s.odg"
+     ;; (format "lodraw %s.odg && libreoffice --headless --convert-to %s --outdir %s %s.odg"
+        (format "sdraw %s.odg && libreoffice --headless --convert-to %s --outdir %s %s.odg"
              path_no_ext "svg" outdir path_no_ext)
      nil nil)))
 
 (add-to-list 'org-file-apps '("\\ode.svg\\'" . garid/odt-edit-open))
 #+end_src
+
+#+RESULTS:
+: ((\ode.svg\' . garid/odt-edit-open) (auto-mode . emacs) (\.html\' . firefox   "%s") (\.mp4\' . mpv       "%s") (\.mkv\' . mpv       "%s") (\.xopp\' . xournalpp "%s"))
+
 
 *** =edraw= SVG drawing inline in org
 #+begin_src emacs-lisp
@@ -2587,7 +2588,15 @@ Emacs Speaks Statistics
   ;; :custom
   ;; (tempel-trigger-prefix "<")
   :bind (("M-8" . tempel-complete) ;; Alternative tempel-expand
-         ("M-*" . tempel-insert))
+         ("M-*" . tempel-insert)
+
+         ("M-i" . tempel-complete)
+         ;; (:map evil-normal-state-map
+         ;;       ("M-i" .     'tempel-complete)
+         ;;       ("M-I" .     'tempel-complete)
+         ;;       )
+         )
+
   :custom
   (tempel-path "~/.config/emacs/tempel/templates.eld")
 
@@ -2723,6 +2732,8 @@ Emacs Speaks Statistics
   ;; (python-base-mode-hook . eglot-ensure)
 
   :config
+  (setq eglot-include-inlay-hints nil)
+
   (add-to-list 'eglot-server-programs
                '(python-mode . ("pyrefly" "lsp")))
   ;; (add-to-list 'eglot-server-programs
