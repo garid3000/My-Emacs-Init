@@ -2402,10 +2402,7 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
                        (evil-define-key 'normal outline-minor-mode-map (kbd "C-k")    'code-cells-backward-cell) 
                        (evil-define-key 'normal outline-minor-mode-map (kbd "C-n")    'code-cells-forward-cell ) 
                        (evil-define-key 'normal outline-minor-mode-map (kbd "C-p")    'code-cells-backward-cell) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "<left>") 'code-cells-backward-cell) 
-                       ))
-
-  )
+                       )))
 
 #+end_src
 
