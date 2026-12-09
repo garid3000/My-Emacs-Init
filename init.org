@@ -425,16 +425,19 @@ mark or parenthesis.
   :after evil
   :demand t
   :custom
-  (display-line-numbers-type 'relative)
+  ;; (display-line-numbers-type 'relative)
+  (display-line-numbers-type 'visual)
+
   (ring-bell-function        'ignore)
 
   :bind (:map evil-normal-state-map
               ("SPC s l n" . display-line-numbers-mode)
               ("SPC s l N" . global-display-line-numbers-mode))
+
+  :config
+  (global-display-line-numbers-mode)
   )
 #+end_src
-
-#+RESULTS:
 
 ** =pulsar= pulses on certain functions                                              :by_prot:
 #+begin_src emacs-lisp
@@ -721,11 +724,12 @@ mark or parenthesis.
   :straight nil
   :defer t
   :custom
-  (recentf-max-menu-items   40)
-  (recentf-max-saved-items  40)
+  (recentf-max-menu-items   100)
+  (recentf-max-saved-items  100)
   :hook
   (after-init-hook  .  recentf-mode))
 #+end_src
+
 ** =replace=
 #+begin_src emacs-lisp
 (use-package replace
@@ -2714,7 +2718,7 @@ Emacs Speaks Statistics
         ("RET"        . nil                    ))
 
   :hook
-  (after-init-hook  . global-corfu-mode   )
+  ;; (after-init-hook  . global-corfu-mode   )
   (after-init-hook  . corfu-history-mode  )
   (after-init-hook  . corfu-popupinfo-mode)
   (eshell-mode-hook . (lambda ()
@@ -2724,6 +2728,36 @@ Emacs Speaks Statistics
                         (corfu-mode)))
   )
 #+end_src
+
+** Completion preview mode 
+#+begin_src emacs-lisp
+(use-package completion-preview
+  :straight nil
+  :bind (
+         :map completion-preview-active-mode-map
+         ("<tab>"      . completion-preview-complete       )
+         ("M-<return>" . completion-preview-insert         )
+         ("M-i"        . completion-preview-insert-word    )
+         ("M-n"        . completion-preview-next-candidate )
+         ("M-p"        . completion-preview-prev-candidate )
+         )
+  :config
+  ;; (setq completion-preview-minimum-symbol-length 2)
+  (setq completion-preview-exact-match-only nil)
+  (setq completion-preview-commands '(self-insert-command
+                                      insert-char
+                                      analyze-text-conversion
+                                      completion-preview-insert-word))
+  (setq completion-preview-minimum-symbol-length 2)
+  (setq completion-preview-idle-delay 0.2)
+  (setq completion-preview-ignore-case t)
+  (setq completion-preview-sort-function #'identity)
+
+  (global-completion-preview-mode 1              )
+
+  )
+#+end_src
+
 ** =eglot=: LSP
 #+begin_src emacs-lisp
 (use-package eglot
@@ -3230,10 +3264,14 @@ Also needed to change home nix:
                                      :sort-order newest-first
                                      :key ,(kbd "t"))))
   :bind
+  (:map notmuch-show-mode-map
+        ( "RET"     .  'push-button ))
   (:map evil-normal-state-map
+        ;; ( "RET"     .  'push-button ) <--  this is global evil thus wrong only should be in notmuch-show-mode
         ( "SPC m a" .  'notmuch )
         ( "SPC m n" .  'notmuch-mua-new-mail ))
-  ;;      "SPC o o" 'notmuch-show-interactively-view-part) ;; probably no need
+    ;;      "SPC o o" 'notmuch-show-interactively-view-part) ;; probably no need
+
   )
 
 

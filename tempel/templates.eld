@@ -387,6 +387,15 @@ python-mode
 (pyright_ignore_1 "pyright: ignore["  "]")
 (pyright_ignore "pyright: ignore")
 
+(fig_ax_subplots "fig, ax = plt.subplots("  p "," p  ", sharex=True, sharey=True)")
+(show "plt.show()")
+
+inferior-python-mode
+
+(fn       "def "     p "(" p ") -> None:" n> "return")
+(fig_ax_subplots "fig, ax = plt.subplots("  p "," p  ", sharex=True, sharey=True)")
+(show "plt.show()")
+
 
 graphviz-dot-mode
 (digraph   "digraph {\n" r> n> "}")
