@@ -2380,6 +2380,7 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
               ("C-n"        . code-cells-forward-cell   )
               ("C-p"        . code-cells-backward-cell  )
               ("M-<RET>"    . code-cells-eval           )
+              ("C-M-x"      . code-cells-eval-and-step  )
               ("M-D"        . code-cells-duplicate      )
               ("M-d"        . code-cells-kill           )
               ("M-j"        . code-cells-move-cell-down )
@@ -2498,6 +2499,8 @@ Emacs Speaks Statistics
          ("C-l"    . comint-clear-buffer))
 
   (:map evil-normal-state-map
+        ( "M-n" .  'python-nav-forward-statement        )
+        ( "M-p" .  'python-nav-backward-statement       )
         ( "SPC P P" .  'run-python                      )
         ( "SPC P S" .  'garid/set-python-send-buffer    )
         ( "SPC P L" .  'garid/switch-python-shell-buffer)
@@ -2746,9 +2749,14 @@ Emacs Speaks Statistics
                                       analyze-text-conversion
                                       completion-preview-insert-word))
   (setq completion-preview-minimum-symbol-length 2)
-  (setq completion-preview-idle-delay 0.2)
+  (setq completion-preview-idle-delay 0.1)
   (setq completion-preview-ignore-case t)
   (setq completion-preview-sort-function #'identity)
+
+  (setq
+   completions-format        'one-column
+   completions-max-height    12
+   completions-header-format nil)
 
   (global-completion-preview-mode 1              )
 
@@ -2758,12 +2766,14 @@ Emacs Speaks Statistics
 ** =eglot=: LSP
 #+begin_src emacs-lisp
 (use-package eglot
-  :straight nil
-  ;; :hook
+  ;; :straight nil
+  :straight (:type built-in)
+  :hook
   ;; (python-base-mode-hook . eglot-ensure)
+  (eglot-managed-mode-hook . (lambda () (eglot-inlay-hints-mode -1)))
 
   :config
-  (setq eglot-include-inlay-hints nil)
+  ;; (setq eglot-include-inlay-hints nil)
 
   (add-to-list 'eglot-server-programs
                '(python-mode . ("pyrefly" "lsp")))
@@ -2780,6 +2790,9 @@ Emacs Speaks Statistics
                                  "-fqbn" "esp32:esp32:esp32da")))
   )
 #+end_src
+
+
+
 ** COMMENT =dumb-jump= jump to def
 #+begin_src emacs-lisp
 (use-package dumb-jump
