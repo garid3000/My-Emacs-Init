@@ -19,7 +19,7 @@ run:
 #+end_src
 
 * Package manager:
-** Turning off the package.el                                                   :early_init:
+** Turning off the package.el                                                    :early_init:
 #+begin_src emacs-lisp :tangle ./early-init.el
 ;; -*- lexical-binding: t; -*-
 (setq package-enable-at-startup nil)
@@ -54,7 +54,7 @@ run:
 #+begin_src emacs-lisp
 (setopt use-package-hook-name-suffix nil)
 #+end_src
-** compile angel
+** compile angel                                                               :jamescherti:
 #+begin_src emacs-lisp
 (setq load-prefer-newer t)
 
@@ -88,36 +88,40 @@ run:
 
 #+begin_src emacs-lisp
 (use-package which-key
-  :straight nil
+  ;; :straight nil
+  :straight (:type built-in)
   :delight ""
   :custom
-  (which-key-dont-use-unicode               nil)
-  (which-key-idle-delay                     0.8)
-  (which-key-idle-secondary-delay          0.01)
-  (which-key-popup-type            'side-window) ; 'minibuffer
-  (which-key-separator                   " → " )
-  (which-key-side-window-location        'right)
-  (which-key-side-window-max-width          0.4)
-  (which-key-sort-order  'which-key-local-then-key-order)
-  (which-key-unicode-correction               3)
-  :hook
-  (after-init-hook       .       which-key-mode))
+  (which-key-dont-use-unicode                                   nil)
+  (which-key-idle-delay                                         0.8)
+  (which-key-idle-secondary-delay                              0.01)
+  (which-key-popup-type                                'side-window) ; 'minibuffer
+  (which-key-separator                                       " → " )
+  (which-key-side-window-location                            'right)
+  (which-key-side-window-max-width                              0.4)
+  (which-key-sort-order             'which-key-local-then-key-order)
+  (which-key-unicode-correction                                   3)
+  :config
+  (which-key-mode)
+  )
 #+end_src
 
 ** =repeat= mode
 #+begin_src emacs-lisp
 (use-package repeat
-  :straight nil
-  :hook 
-  (after-init-hook . repeat-mode)
+  ;; :straight nil
+  :straight (:type built-in)
+  ;; :hook 
   ;; (after-init-hook . repeat-mode)
+  ;; (after-init-hook . repeat-mode)
+  :config
+  (repeat-mode +1)
   )
 #+end_src
 
 * Vi-movement and it's friends
 ** =evil=: vi-movements                                                               :demand:
 #+begin_src emacs-lisp
-;; Vim Bindings
 (use-package evil
   :straight t
   :demand t
@@ -181,10 +185,12 @@ run:
         ("g c"   . garid/calc-region)   ;; tab
         )
 
-  :hook
-  (after-init-hook . evil-mode)
+  ;; :hook
+  ;; (after-init-hook . evil-mode)
 
   :config
+  (evil-mode +1)
+
   (defun garid/tab-select-by-number ()
     (interactive)
     (tab-select (- (event-basic-type last-command-event) ?0)))
@@ -223,6 +229,10 @@ run:
               ("[ f" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" t     )))
               ("] F" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" nil t )))
               ("[ F" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" t t   )))
+              ("] c" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer"          )))
+              ("[ c" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" t        )))
+              ("] C" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" nil t    )))
+              ("[ C" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" t   t    )))
               )
 
   ;; :config
@@ -243,6 +253,9 @@ run:
   )
 
 #+end_src
+
+#+RESULTS:
+: #s(hash-table data (:use-package (27428 42244 942659 743000) :init (27428 42244 942314 669000) :config (27428 42244 942265 918000) :config-secs (0 0 1 433000) :init-secs (0 0 59 551000) :use-package-secs (0 0 10769 499000)))
 
 ** =evil-surround=: easily surround selected region
 It can wrap (visually) selected region with quotation
@@ -285,7 +298,7 @@ mark or parenthesis.
   :straight t
   :after evil
   :bind (:map evil-normal-state-map
-         ("<f3>" . evil-visual-mark-mode))
+         ("SPC s v m" . evil-visual-mark-mode))
   )
 #+end_src
 
@@ -296,14 +309,12 @@ mark or parenthesis.
   :after evil
   :delight ""
   :demand t 
-  :config (evil-collection-init)
-  ;; :hook
-  ;; (after-init-hook . evil-collection-init)
+  :config
+  (evil-collection-init)
   )
 #+end_src
 
 ** =evil-numbers= 
-
 - What does it do :: It increments (or decrements) the numeric value under the cursor, just like classic Vim.
 
 #+begin_src emacs-lisp
@@ -311,12 +322,11 @@ mark or parenthesis.
   :straight t
   :after evil
   :bind (:map evil-normal-state-map
-              ("g +" . evil-numbers/inc-at-pt)
-              ("g -" . evil-numbers/dec-at-pt  )
-              :repeat-map garid/evil-number-repeating
+              ("g +" . evil-numbers/inc-at-pt )
+              ("g -" . evil-numbers/dec-at-pt )
+        :repeat-map garid/evil-number-repeating
               ("+" . evil-numbers/inc-at-pt  )
-              ("-" . evil-numbers/dec-at-pt  )
-              )
+              ("-" . evil-numbers/dec-at-pt  ))
   )
 #+end_src
 
@@ -341,14 +351,14 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package delight
   :straight t
-  :demand nil
-  )
+  :demand nil)
 #+end_src
 
 ** font related
 #+begin_src emacs-lisp
 (use-package faces
-  :straight nil
+  ;; :straight nil
+  :straight (:type built-in)
   ;; :defer t
   :demand nil
   :custom
@@ -377,8 +387,12 @@ mark or parenthesis.
 (use-package modus-themes
   :straight t
   :demand   t ;; demand because :bind keywords defer
-  :bind (("<f5>"   . modus-themes-toggle)
-         ("C-<f5>" . modus-themes-select))
+  :bind ( ("<f5>"    . modus-themes-toggle)
+          ("C-<f5>"  . modus-themes-select)
+            :map evil-normal-state-map
+          ("SPC s t" . modus-themes-toggle)
+          ("SPC s T" . modus-themes-select)
+          )
   :custom
   (modus-themes-bold-constructs           t                                            )
   (modus-themes-completions               '((t . (bold)))                              )
@@ -390,8 +404,8 @@ mark or parenthesis.
   (modus-themes-variable-pitch-ui         t                                            )
 
   ;; (modus-themes-headings         '((agenda-structure . (variable-pitch light   1.25))
-                                   ;; (agenda-date      . (variable-pitch regular 1.25))
-                                   ;; (t                . (regular                1.15))))
+  ;; (agenda-date      . (variable-pitch regular 1.25))
+  ;; (t                . (regular                1.15))))
 
   (modus-themes-common-palette-overrides `(;; Make the mode-line borderless
                                            (bg-mode-line-active        bg-inactive )
@@ -427,9 +441,7 @@ mark or parenthesis.
   :custom
   ;; (display-line-numbers-type 'relative)
   (display-line-numbers-type 'visual)
-
   (ring-bell-function        'ignore)
-
   :bind (:map evil-normal-state-map
               ("SPC s l n" . display-line-numbers-mode)
               ("SPC s l N" . global-display-line-numbers-mode))
@@ -448,8 +460,8 @@ mark or parenthesis.
   (pulsar-face             'pulsar-red )
   (pulsar-highlight-face  'pulsar-blue )
   (pulsar-iterations                 2 )
-  ;; :config (pulsar-global-mode)
-  :hook (after-init-hook . pulsar-global-mode)
+  :config (pulsar-global-mode)
+  ;; :hook (after-init-hook . pulsar-global-mode)
   )
 #+end_src
 
@@ -457,7 +469,10 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package hl-line
   :straight nil
-  :hook (after-init-hook . global-hl-line-mode))
+  ;; :hook (after-init-hook . global-hl-line-mode)
+  :config
+  (global-hl-line-mode +1)
+  )
 #+end_src
 
 ** =hl-todo= Highlighting todo keywords
@@ -494,19 +509,18 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package vim-tab-bar
   :straight t
-  :hook
-  (after-init-hook . vim-tab-bar-mode)
   :bind (
          :repeat-map garid/tab-repeat
-         ("m" .      tab-move )
-         ("o" .      tab-next )
-         ("O" .      tab-previous )
-         ("0" .      tab-close )
-         ("1" .      tab-close-other )
-         ("2" .      tab-new )
-         ("n" .      tab-duplicate )
-         ("r" .      tab-rename )
-         )
+         ("m" . tab-move        )
+         ("o" . tab-next        )
+         ("O" . tab-previous    )
+         ("0" . tab-close       )
+         ("1" . tab-close-other )
+         ("2" . tab-new         )
+         ("n" . tab-duplicate   )
+         ("r" . tab-rename      ))
+  :hook
+  (after-init-hook . vim-tab-bar-mode)
   )
 #+end_src
 * Configuration of some Built-in Packages
@@ -517,18 +531,19 @@ mark or parenthesis.
   :straight nil
   :delight "" ;;" abb"
   ;; ;;:demand t 
-  ;; ;;:custom
-  ;; ;;(abbrev-file-name (expand-file-name "abbrev_defs" user-emacs-directory))
+  :custom
+  (abbrev-file-name (expand-file-name "abbrev_defs" user-emacs-directory))
 
-  ;; :config
-  ;; (if (file-exists-p abbrev-file-name) (quietly-read-abbrev-file))
+  :config
+  (abbrev-mode)
+  (if (file-exists-p abbrev-file-name) (quietly-read-abbrev-file))
 
-  :hook
-  (after-init-hook . abbrev-mode)
-  (after-init-hook . (lambda ()
-                       (if (file-exists-p abbrev-file-name) (quietly-read-abbrev-file))
-                       )
-                   )
+  ;; :hook
+  ;; (after-init-hook . abbrev-mode)
+  ;; (after-init-hook . (lambda ()
+  ;;                      (if (file-exists-p abbrev-file-name) (quietly-read-abbrev-file))
+  ;;                      )
+  ;;                  )
   )
 #+end_src
 
@@ -846,7 +861,7 @@ and later sets cursor at that point when you open that file.
 
 #+RESULTS:
 
-** =dired-preview= - preview                                                        :by_prot:
+** =dired-preview= - preview                                                         :by_prot:
 #+begin_src emacs-lisp
 (use-package dired-preview
   :straight t
@@ -924,6 +939,7 @@ and later sets cursor at that point when you open that file.
   :after evil
   :ensure nil
   :bind
+  ("C-x C-b" . 'ibuffer)
   (:map evil-normal-state-map
         ("SPC L i" . 'ibuffer))
   :config
@@ -1024,7 +1040,7 @@ and later sets cursor at that point when you open that file.
 )
 #+end_src
 
-** =popper=                                                                     :by_karthink:
+** =popper=                                                                      :by_karthink:
 #+begin_src emacs-lisp
 (use-package popper
   :straight t
@@ -1218,7 +1234,7 @@ and later sets cursor at that point when you open that file.
 
 * Org related
 ** Core org
-*** =org=: org-mode configuration                                                   :demand:
+*** =org=: org-mode configuration                                                   :builtin:
 #+caption: org config
 #+name: lst_org
 #+begin_src emacs-lisp
@@ -1237,13 +1253,14 @@ and later sets cursor at that point when you open that file.
               ("C-S-n"         . org-next-visible-heading       )
               ("M-S-<return>"  . org-insert-todo-heading-respect-content)
               :repeat-map garid/org-repeat
-              ("["             . org-previous-visible-heading   )
-              ("]"             . org-next-visible-heading       )
+              ;; ("["             . org-previous-visible-heading   )
+              ;; ("]"             . org-next-visible-heading       )
               ("u"             . org-up-heading                 )
-              ("{"             . org-backward-paragraph         )
-              ("}"             . org-forward-paragraph          )
-              ("n"             . org-next-block                 )
-              ("p"             . org-previous-block             ))
+              ;; ("{"             . org-backward-paragraph         )
+              ;; ("}"             . org-forward-paragraph          )
+              ("p"             . org-previous-visible-heading   )
+              ("n"             . org-next-visible-heading       )
+              )
 
   ;; ("c"      . org-ctrl-c-ctrl-c              )
   ;; :exit
@@ -1433,7 +1450,6 @@ and later sets cursor at that point when you open that file.
                        (evil-define-key 'normal org-mode-map (kbd "SPC o s v"    ) 'org-mark-element                               )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o s y"    ) 'org-copy-subtree                               )
                        (evil-define-key 'normal org-mode-map (kbd "z u"          ) 'garid/org-up-heading-dwim                      )
-
                        (evil-define-key 'normal org-mode-map (kbd "z j"          ) 'garid/org-up-heading-next-dwim                 )
                        (evil-define-key 'normal org-mode-map (kbd "z k"          ) 'garid/org-up-heading-prev-dwim                 )
 
@@ -2729,10 +2745,12 @@ Emacs Speaks Statistics
   )
 #+end_src
 
-** Completion preview mode 
+** Completion preview mode                                                         :builtin:
 #+begin_src emacs-lisp
 (use-package completion-preview
-  :straight nil
+  ;; :straight nil
+  :straight (:type built-in)
+
   :bind (
          :map completion-preview-active-mode-map
          ("<tab>"      . completion-preview-complete       )
@@ -2758,12 +2776,12 @@ Emacs Speaks Statistics
    completions-max-height    12
    completions-header-format nil)
 
-  (global-completion-preview-mode 1              )
+  (global-completion-preview-mode +1)
 
   )
 #+end_src
 
-** =eglot=: LSP
+** =eglot=: LSP                                                                      :builtin:
 #+begin_src emacs-lisp
 (use-package eglot
   ;; :straight nil
@@ -2920,12 +2938,13 @@ Similar to vim-signify.
 #+begin_src emacs-lisp
 (use-package direnv
   :straight t
-  ;; :custom
-  ;; (direnv-always-show-summary t)
-  ;; (direnv-show-paths-in-summary t)
-  ;; (direnv-use-faces-in-summary nil)
+  :custom
+  (direnv-always-show-summary     t)
+  (direnv-show-paths-in-summary   t)
+  (direnv-use-faces-in-summary  nil)
 
-  :hook (after-init-hook . direnv-mode))
+  :hook (after-init-hook . direnv-mode)
+  )
 #+end_src
 
 ** =eshell=
@@ -2936,11 +2955,10 @@ Similar to vim-signify.
   :bind (:map evil-normal-state-map
               ( "SPC t e" .  'eshell ))
   :hook
-  (eshell-mode-hook   . compilation-shell-minor-mode)
+  (eshell-mode-hook . compilation-shell-minor-mode)
   (after-init-hook . eshell-atuin-mode)
-
   (after-init-hook . (lambda ()
-                       (evil-define-key '(normal insert) eshell-mode-map (kbd "C-r"      )   'eshell-atuin-history)
+                       (evil-define-key '(normal insert) eshell-mode-map (kbd "C-r" ) 'eshell-atuin-history)
                        ))
   )
 #+end_src
@@ -2953,29 +2971,35 @@ Similar to vim-signify.
   )
 #+end_src
 
-  ;; :hook
-  ;; (after-init-hook . (lambda ()
-                       ;; (evil-define-key '(normal insert) eshell-mode-map (kbd "C-r"      )   'eshell-atuin-history)
-                       ;; ))
-
 ** =harpoon=
 #+begin_src emacs-lisp
 (use-package harpoon
   :straight t
   :bind
-  ;; ("M-1"   .  harpoon-go-to-1           )
-  ;; ("M-2"   .  harpoon-go-to-2           )
-  ;; ("M-3"   .  harpoon-go-to-3           )
-  ;; ("M-4"   .  harpoon-go-to-4           )
-  ;; ("M-5"   .  harpoon-go-to-5           )
-  ;; ("M-6"   .  harpoon-go-to-6           )
   ("<f9>"  .  harpoon-quick-menu-hydra  )
   (:map evil-normal-state-map
         ("SPC B H"   .  'harpoon-quick-menu-hydra))
   )
 #+end_src
 
-** =outline-indent=
+** =outline=                                                              :jamescherti:
+#+begin_src emacs-lisp
+(use-package outline
+  :straight (:type built-in)
+  ;; :config
+  ;; (evil-define-key 'normal outline-minor-mode-map (kbd "g n") 'outline-forward-same-level) 
+  ;; (evil-define-key 'normal outline-minor-mode-map (kbd "g p") 'outline-backward-same-level) 
+
+  :bind
+  (:map evil-normal-state-map
+        ( "g n" .  'outline-forward-same-level)
+        ( "g p" .  'outline-backward-same-level))
+
+  )
+#+end_src
+
+
+** =outline-indent=                                                              :jamescherti:
 #+begin_src emacs-lisp
 (use-package outline-indent
   :straight t
@@ -3138,7 +3162,7 @@ environment.systemPackages = with pkgs; [
 
 #+end_src
 
-** also pdf reader 
+** also pdf reader                                                                    :test:
 #+begin_src emacs-lisp
 ;; (use-package reader)
 #+end_src
@@ -3330,7 +3354,7 @@ Also needed to change home nix:
      (propertize s 'face 'notmuch-search-subject)
      "  ")))   ;; <-- column separator
 #+end_src
-** writing
+** email writing
 #+begin_src emacs-lisp
 (use-package sendmail
   :straight nil
@@ -3520,7 +3544,7 @@ Also needed to change home nix:
 
 #+RESULTS:
 
-** ytr
+** ytr                                                                            :xenodium:
 
 #+begin_src emacs-lisp
 (use-package ytr
