@@ -247,7 +247,7 @@ run:
                           (define-key evil-inner-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.inner" ))
                           (define-key evil-inner-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.inner"    ))
                           (define-key evil-outer-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.outer" ))
-                          (define-key evil-outer-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.inner"    ))
+                          (define-key evil-outer-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.outer"    ))
                           (define-key evil-outer-text-objects-map "a" (evil-textobj-tree-sitter-get-textobj ("conditional.outer" "loop.outer" )))
                           ))
   )
@@ -374,9 +374,9 @@ mark or parenthesis.
 #+end_src
 
 #+begin_src emacs-lisp
-(use-package faces-remap
+(use-package face-remap
   :delight ""
-  :straight nil
+  :straight (:type built-in)
   :hook (org-mode-hook . variable-pitch-mode))
 #+end_src
 
@@ -411,7 +411,7 @@ mark or parenthesis.
                                            (bg-mode-line-active        bg-inactive )
                                            (fg-mode-line-active        fg-main     )
                                            (bg-mode-line-inactive      bg-inactive )
-                                           (fg-mode-line-active        fg-dim      )
+                                           (fg-mode-line-inactive      fg-dim      )
                                            (border-mode-line-active    bg-inactive )
                                            (border-mode-line-inactive  bg-main     )
                                            (fringe                     bg-main     )))
@@ -973,7 +973,6 @@ and later sets cursor at that point when you open that file.
                    (mode . c-or-c++-ts-mode)))
            ("Python" (or
                       (mode . python-ts-mode)
-                      (mode . c-mode)
                       (mode . python-mode)))
            ("Build" (or
                      (mode . make-mode)
@@ -1220,15 +1219,12 @@ and later sets cursor at that point when you open that file.
   :straight t
   :custom
   (completion-styles '(orderless flex))
-  '((file (styles basic partial-completion))))
-
-;; (completion-styles '(orderless basic))
-;; (completion-category-overrides
+  (completion-category-overrides '((file (styles basic partial-completion)))))
 #+end_src
 ** =savehist= Save minibuffer history
 #+begin_src emacs-lisp
 (use-package savehist
-  :straight t
+  :straight (:type built-in)
   :hook (after-init-hook . savehist-mode))
 #+end_src
 
@@ -1412,18 +1408,18 @@ and later sets cursor at that point when you open that file.
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b k"    ) 'org-babel-remove-result-one-or-many            )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b n"    ) 'org-babel-next-src-block                       )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b o"    ) 'org-babel-open-src-block-result                )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b p"    ) 'org-babel-pop-to-session                       )
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o b P"    ) 'org-babel-pop-to-session                       )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b p"    ) 'org-babel-previous-src-block                   )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b s"    ) 'org-babel-demarcate-block                      )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b t"    ) 'org-babel-tangle                               )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o b v"    ) 'org-babel-view-src-block-info                  )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o d"      ) 'garid/open-org-link-at-point-with-dired        )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o f h"    ) 'consult-org-heading                            )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f l"    ) '(labmda () (interactive)  (consult-line "\\\\label{.*}" )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f n"    ) '(labmda () (interactive)  (consult-line "^#+name"       )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f r"    ) '(labmda () (interactive)  (consult-line "\\\\ref{.*}"   )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f r"    ) '(labmda () (interactive)  (consult-line "^#+result"     )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f s"    ) '(labmda () (interactive)  (consult-line "^#+begin_"     )))
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o f l"    ) (lambda () (interactive)  (consult-line "\\\\label{.*}" )))
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o f n"    ) (lambda () (interactive)  (consult-line "^#+name"       )))
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o f r"    ) (lambda () (interactive)  (consult-line "\\\\ref{.*}"   )))
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o f R"    ) (lambda () (interactive)  (consult-line "^#+result"     )))
+                       (evil-define-key 'normal org-mode-map (kbd "SPC o f s"    ) (lambda () (interactive)  (consult-line "^#+begin_"     )))
                        (evil-define-key 'normal org-mode-map (kbd "SPC o i p"    ) 'yank-media                                     )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o i t"    ) 'garid/org-toggle-display-images-n-edraw        )
                        (evil-define-key 'normal org-mode-map (kbd "SPC o l c"    ) 'org-cite-insert                                )
@@ -1666,11 +1662,11 @@ https://stackoverflow.com/questions/78982629/in-emacs-how-to-prevent-org-babel-d
         ("SPC n R k"  .  'denote-rename-file-keywords   )
         ("SPC n f"    .  'denote-open-or-create         )
         ("SPC n d"    .  'denote-dired                  )
-        ("SPC n n t"  .  'denote-type                   )
+        ("SPC n n T"  .  'denote-type                   )
         ("SPC n n d"  .  'denote-date                   )
         ("SPC n n s"  .  'denote-subdirectory           )
         ("SPC n n t"  .  'denote-template               )
-        ("SPC n n S"  .  'denote-singature              )
+        ("SPC n n S"  .  'denote-signature              )
         ("SPC n l i"  .  'denote-link                   )
         ("SPC n l c"  .  'denote-link-or-create         )
         ("SPC n L b"  .  'denote-find-backlink          )
@@ -2485,7 +2481,7 @@ Emacs Speaks Statistics
                        (evil-define-key 'normal prog-mode-map (kbd "[ d"    )   'flymake-goto-prev-error         ) 
                        (evil-define-key 'normal prog-mode-map (kbd "SPC s e")   'eglot                           ) 
                        (evil-define-key 'normal prog-mode-map (kbd "SPC v r")   'eglot-rename                    ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC e h")   'eglot-show-type-hierarchy       ) 
+                       (evil-define-key 'normal prog-mode-map (kbd "SPC e t")   'eglot-show-type-hierarchy       ) 
                        (evil-define-key 'normal prog-mode-map (kbd "SPC e h")   'flymake-show-buffer-diagnostics ) 
                        (evil-define-key 'normal prog-mode-map (kbd "SPC e H")   'flymake-show-project-diagnostics) 
                        (evil-define-key 'normal prog-mode-map (kbd "SPC p r")   'xref-find-references            ) 
@@ -2794,7 +2790,7 @@ Emacs Speaks Statistics
   ;; (setq eglot-include-inlay-hints nil)
 
   (add-to-list 'eglot-server-programs
-               '(python-mode . ("pyrefly" "lsp")))
+               '((python-mode python-ts-mode) . ("pyrefly" "lsp")))
   ;; (add-to-list 'eglot-server-programs
   ;;              '(python-mode . ("pyright-langserver"      "--stdio")))
   ;;              '(python-mode . ("basedpyright-langserver" "--stdio")))
@@ -3154,7 +3150,7 @@ environment.systemPackages = with pkgs; [
   :hook
   (after-init-hook . pdf-tools-install)
 
-  (pdf-view-mode-hook . (lambda () (interactive) (blink-cursor-mode-1)));; this was causing pdf-view-mode's border to blink annoyingly
+  (pdf-view-mode-hook . (lambda () (blink-cursor-mode -1)));; this was causing pdf-view-mode's border to blink annoyingly
   ;; (pdf-view-mode-hook . pdf-view-roll-minor-mode) ;; roll
   :config
   (evil-define-key 'normal pdf-view-mode-map (kbd "SPC") nil)
@@ -3526,13 +3522,13 @@ Also needed to change home nix:
         ("SPC G w" . 'google-this-forecast)
         ("SPC G s" . 'google-this-search  )
         ("SPC G r" . 'google-this-region  )
-        ("SPC G m" . 'google-this-maps    ))
+        ("SPC G M" . 'google-this-maps    ))
 
   (:map evil-visual-state-map
         ("SPC G w" . 'google-this-forecast)
         ("SPC G s" . 'google-this-search  )
         ("SPC G r" . 'google-this-region  )
-        ("SPC G m" . 'google-this-maps    ))
+        ("SPC G M" . 'google-this-maps    ))
 
   )
 #+end_src
