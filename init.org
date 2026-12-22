@@ -2551,7 +2551,7 @@ environment.systemPackages = with pkgs; [
   )
 #+end_src
 
-** =pdf-tools=: reading PDF in Emacs
+** COMMENT =pdf-tools=: reading PDF in Emacs
 #+begin_src emacs-lisp
 (use-package pdf-tools
   :straight t
@@ -2568,7 +2568,7 @@ environment.systemPackages = with pkgs; [
 
 #+end_src
 
-** also pdf reader                                                                    :test:
+** COMMENT also pdf reader                                                                    :test:
 #+begin_src emacs-lisp
 ;; (use-package reader)
 #+end_src
