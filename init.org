@@ -775,7 +775,8 @@ and later sets cursor at that point when you open that file.
   :bind
   ("M-Q" . kill-current-buffer)
   (:map evil-normal-state-map
-        ("SPC SPC" . 'execute-extended-command)
+        ;; ("SPC SPC" . 'execute-extended-command)
+        ("SPC SPC" . 'project-find-file)
         ("SPC L c" . 'clone-indirect-buffer)
         ("SPC L R" . 'read-only-mode))
   :hook (after-init-hook . column-number-mode)
