@@ -119,20 +119,12 @@ run:
   )
 #+end_src
 
-* Vi-movement and it's friends
-** =evil=: vi-movements                                                               :demand:
+* Tabs
+** =tab-bar=: tab keybindings and helpers
 #+begin_src emacs-lisp
-(use-package evil
-  :straight t
+(use-package tab-bar
+  :straight nil
   :demand t
-
-  :custom
-  (evil-toggle-key               "")  ;; removes the C-z toggling evil accidentally
-  (evil-undo-system      'undo-redo)
-  (evil-want-C-i-jump             t)
-  (evil-want-integration          t)  ;;  are for the evil-collection
-  (evil-want-keybinding         nil)  ;;  these
-
   :bind
   ("M-1"   . garid/tab-select-by-number)  ;; tab
   ("M-2"   . garid/tab-select-by-number)  ;; tab
@@ -144,14 +136,7 @@ run:
   ("M-8"   . garid/tab-select-by-number)  ;; tab
   ("M-9"   . garid/tab-select-by-number)  ;; tab
 
-  (:repeat-map evil/window-related
-               ("<" . evil-window-decrease-width   )
-               (">" . evil-window-increase-width   )
-               ("r" . evil-window-rotate-downwards )
-               ("-" . evil-window-decrease-height  )
-               ("+" . evil-window-increase-height  ))
-
-  (:repeat-map evil/tab-related
+  (:repeat-map garid/tab-related
                ("<"   . tab-previous)               ;; tab
                (">"   . tab-next    )               ;; tab
                ("1"   . garid/tab-select-by-number) ;; tab
@@ -163,34 +148,12 @@ run:
                ("7"   . garid/tab-select-by-number) ;; tab
                ("8"   . garid/tab-select-by-number) ;; tab
                ("9"   . garid/tab-select-by-number) ;; tab
-               ("C-w" . tab-close                 ) ;; tab
-               ("C-<" . garid/tab-move-to-left    ) ;; tab
-               ("C->" . garid/tab-move-to-right   ) ;; tab
+               ;; ("C-w" . tab-close                 ) ;; tab
+               ;; ("C-<" . garid/tab-move-to-left    ) ;; tab
+               ;; ("C->" . garid/tab-move-to-right   ) ;; tab
                )
-  
-
-  (:map evil-normal-state-map
-        ("SPC a" . evil-avy-goto-char-2)
-        ("g <"   . tab-previous)   ;; tab
-        ("g >"   . tab-next    )   ;; tab
-        ("g x"   . tab-close   )   ;; tab
-        ("g C-w" . tab-close   )   ;; tab
-        ("C-t"   . tab-new     )   ;; tab
-        ("g C-t"   . tab-new     )   ;; tab
-        ("g C-<" . garid/tab-move-to-left )   ;; tab
-        ("g C->" . garid/tab-move-to-right)   ;; tab
-
-        )
-  (:map evil-visual-state-map
-        ("g c"   . garid/calc-region)   ;; tab
-        )
-
-  ;; :hook
-  ;; (after-init-hook . evil-mode)
 
   :config
-  (evil-mode +1)
-
   (defun garid/tab-select-by-number ()
     (interactive)
     (tab-select (- (event-basic-type last-command-event) ?0)))
@@ -219,126 +182,12 @@ run:
       )))
 #+end_src
 
-** =evil-textobj-tree-sitter=: tree-sitter based visual selection:
-#+begin_src emacs-lisp
-(use-package evil-textobj-tree-sitter
-  :straight t
-  :after evil
-  :bind (:map evil-normal-state-map
-              ("] f" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer"       )))
-              ("[ f" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" t     )))
-              ("] F" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" nil t )))
-              ("[ F" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "function.outer" t t   )))
-              ("] c" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer"          )))
-              ("[ c" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" t        )))
-              ("] C" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" nil t    )))
-              ("[ C" . (lambda () (interactive) (evil-textobj-tree-sitter-goto-textobj "class.outer" t   t    )))
-              )
-
-  ;; :config
-  ;; (define-key evil-inner-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.inner" ))
-  ;; (define-key evil-inner-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.inner"    ))
-  ;; (define-key evil-outer-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.outer"                  ))
-  ;; (define-key evil-outer-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.inner"                     ))
-  ;; (define-key evil-outer-text-objects-map "a" (evil-textobj-tree-sitter-get-textobj ("conditional.outer" "loop.outer" )))
-
-  :hook
-  (after-init-hook . (lambda ()
-                          (define-key evil-inner-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.inner" ))
-                          (define-key evil-inner-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.inner"    ))
-                          (define-key evil-outer-text-objects-map "f" (evil-textobj-tree-sitter-get-textobj "function.outer" ))
-                          (define-key evil-outer-text-objects-map "c" (evil-textobj-tree-sitter-get-textobj "class.outer"    ))
-                          (define-key evil-outer-text-objects-map "a" (evil-textobj-tree-sitter-get-textobj ("conditional.outer" "loop.outer" )))
-                          ))
-  )
-
-#+end_src
-
-#+RESULTS:
-: #s(hash-table data (:use-package (27428 42244 942659 743000) :init (27428 42244 942314 669000) :config (27428 42244 942265 918000) :config-secs (0 0 1 433000) :init-secs (0 0 59 551000) :use-package-secs (0 0 10769 499000)))
-
-** =evil-surround=: easily surround selected region
-It can wrap (visually) selected region with quotation
-mark or parenthesis.
-
-#+begin_src emacs-lisp
-(use-package evil-surround
-  :straight t
-  :demand nil
-  :after evil
-  :hook
-  (after-init-hook . global-evil-surround-mode)
-  (LaTeX-mode-hook . (lambda ()
-                  (push '(40  . ("\\left("          . "\\right)"  )) evil-surround-pairs-alist)    ;; ?(
-                  (push '(123 . ("\\left\\{"        . "\\right\\}")) evil-surround-pairs-alist)    ;; ?{
-                  (push '(91  . ("\\left["          . "\\right]"  )) evil-surround-pairs-alist)    ;; ?[
-                  (push '(47  . ("\\frac{"          . "}{ }"      )) evil-surround-pairs-alist)    ;; ?/
-                  (push '(63  . ("\\frac{ }{"       . " }"        )) evil-surround-pairs-alist)    ;; ??
-                  (push '(94  . ("{"                . "}^{ }"     )) evil-surround-pairs-alist)    ;; ?^
-                  (push '(?b  . ("\\boxed{"         . "}"         )) evil-surround-pairs-alist)    ;; ?b
-                  (push '(95  . ("\\underbrace{"    . "}_{ }"     )) evil-surround-pairs-alist)    ;; ?_
-                  (push '(45  . ("\\overbrace{"     . "}_{ }"     )) evil-surround-pairs-alist)))  ;; -
-
-  (org-mode-hook   . (lambda ()
-                  (push '(?S  . ("#+begin_src sh"     . "#+end_src"     )) evil-surround-pairs-alist)
-                  (push '(?d  . (":drawername:"       . ":end:"         )) evil-surround-pairs-alist)
-                  (push '(?e  . ("\\("                . "\\)"           )) evil-surround-pairs-alist)
-                  (push '(?p  . ("#+begin_src python" . "#+end_src"     )) evil-surround-pairs-alist)
-                  (push '(?s  . ("#+begin_src LANG"   . "#+end_src"     )) evil-surround-pairs-alist)
-                  (push '(?x  . ("#+begin_example"    . "#+end_example" )) evil-surround-pairs-alist)))
-
-  (python-base-mode-hook . (lambda ()
-                        (push '(?>  . ("#"          . "#"             )) evil-surround-pairs-alist)))
-  )
-#+end_src
-
-** =evil-visual-mark-mode= for visualizing evil marker
-#+begin_src emacs-lisp
-(use-package evil-visual-mark-mode
-  :straight t
-  :after evil
-  :bind (:map evil-normal-state-map
-         ("SPC s v m" . evil-visual-mark-mode))
-  )
-#+end_src
-
-** =evil-collection=: vi-movements everywhere
-#+begin_src emacs-lisp
-(use-package evil-collection
-  :straight t
-  :after evil
-  :delight ""
-  :demand t 
-  :config
-  (evil-collection-init)
-  )
-#+end_src
-
-** =evil-numbers= 
-- What does it do :: It increments (or decrements) the numeric value under the cursor, just like classic Vim.
-
-#+begin_src emacs-lisp
-(use-package evil-numbers
-  :straight t
-  :after evil
-  :bind (:map evil-normal-state-map
-              ("g +" . evil-numbers/inc-at-pt )
-              ("g -" . evil-numbers/dec-at-pt )
-        :repeat-map garid/evil-number-repeating
-              ("+" . evil-numbers/inc-at-pt  )
-              ("-" . evil-numbers/dec-at-pt  ))
-  )
-#+end_src
-
 * Undo and Trash
 ** =vundo=: visual undo
 #+begin_src emacs-lisp
 (use-package vundo
   :straight t
-  :after    evil
   :demand   nil
-  :bind (:map evil-normal-state-map
-         ("SPC u t" . vundo))
   )
 #+end_src
 ** =trashed=: trash directory interaction
@@ -389,9 +238,6 @@ mark or parenthesis.
   :demand   t ;; demand because :bind keywords defer
   :bind ( ("<f5>"    . modus-themes-toggle)
           ("C-<f5>"  . modus-themes-select)
-            :map evil-normal-state-map
-          ("SPC s t" . modus-themes-toggle)
-          ("SPC s T" . modus-themes-select)
           )
   :custom
   (modus-themes-bold-constructs           t                                            )
@@ -436,15 +282,11 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package display-line-numbers
   :straight nil
-  :after evil
   :demand t
   :custom
   ;; (display-line-numbers-type 'relative)
   (display-line-numbers-type 'visual)
   (ring-bell-function        'ignore)
-  :bind (:map evil-normal-state-map
-              ("SPC s l n" . display-line-numbers-mode)
-              ("SPC s l N" . global-display-line-numbers-mode))
 
   :config
   (global-display-line-numbers-mode)
@@ -480,8 +322,6 @@ mark or parenthesis.
 (use-package hl-todo
   :straight t
   :hook (after-init-hook . global-hl-todo-mode)
-  :bind (:map evil-normal-state-map
-              ("SPC z t" . hl-todo-mode))
   )
 #+end_src
 
@@ -489,9 +329,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package hi-lock
   :straight nil
-  :bind (:map evil-normal-state-map
-              ("SPC z h" . highlight-symbol-at-point)
-              ("SPC z H" . 'unhighlight-regexp))
   )
 #+end_src
 
@@ -499,10 +336,7 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package indent-bars
   :straight t
-  :after evil
   :defer t
-  :bind (:map evil-normal-state-map
-              ("SPC s l i" . indent-bars-mode))
   )
 #+end_src
 ** =vim-tab-bar=
@@ -551,8 +385,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package align
   :straight nil
-  :bind (:map evil-visual-state-map
-              ("SPC z a" . align-regexp))
   )
 #+end_src
 
@@ -560,13 +392,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package bookmark
   :straight nil
-  :bind (:map evil-normal-state-map
-              ("SPC b"   . consult-bookmark)
-              ("SPC B b" . list-bookmarks  )
-              ("SPC B s" . bookmark-set    )
-              ("SPC B j" . bookmark-jump   )
-              ("SPC B c" . consult-bookmark)
-              )
   )
 #+end_src
 
@@ -575,7 +400,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package emacs
   :straight nil
-  :after evil
   ;; :demand t
   :init
   (setq-default tab-width 4)
@@ -588,22 +412,6 @@ mark or parenthesis.
   ;; (set-fringe-mode       10)   ; Give some breathing room
 
 
-  :bind
-  (:map evil-normal-state-map
-        ("SPC L e"      . eval-buffer                                )
-        ("SPC L n"      . rename-buffer                              )
-        ("SPC L o"      . garid/new-org-scratch                      )
-        ("SPC L p"      . garid/new-python-scratch                   )
-        ("SPC Z Q"      . kill-emacs                                 )
-        ("SPC t x"      . garid/open-terminal-at-current-working-dir )
-        ("SPC s n f"    . narrow-to-defun                            )
-        ("SPC s n w"    . widen                                      )
-        ("SPC s n SPC"  . widen                                      )
-        ("SPC s p"      . proced                                     )
-        )
-  (:map evil-visual-state-map
-        ("SPC s n r"    . narrow-to-region                           )
-        ("SPC s n f"    . narrow-to-defun                            ))
 
 
 
@@ -624,7 +432,6 @@ mark or parenthesis.
               ( "M-f" . forward-word ))
   :hook
   (after-init-hook . (lambda ()
-                        (evil-define-key 'normal Info-mode-map (kbd "SPC")          nil)
                           (call-process-shell-command
                            "notify-send \"Emacs\" \"Emacs startup initialized\"")))
   )
@@ -662,33 +469,23 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package ffap
   :straight nil
-  :bind (:map evil-normal-state-map
-              ("SPC D f"   . ffap)
-              ("SPC D F m" . ffap-menu)))
+)
 #+end_src
 ** =files=
 #+begin_src emacs-lisp
 (use-package files
   :straight nil
-  :after    evil
   :custom
   (major-mode-remap-alist '((bash-mode   . bash-ts-mode)
                             (python-mode . python-ts-mode)))
 
-  :bind (:map evil-normal-state-map
-              ("SPC f" . find-file)
-              ("SPC L r" . revert-buffer-quick)
-              )
   )
 #+end_src
 ** =flyspell=
 #+begin_src emacs-lisp
 (use-package flyspell
   :straight nil
-  :after evil
   :defer t
-  :bind (:map evil-normal-state-map
-         ("SPC z s f" . 'flyspell-mode))
   )
 #+end_src
 
@@ -700,24 +497,14 @@ mark or parenthesis.
 ;;; Code:
 (use-package flycheck
   :straight t
-  :after evil
   :defer t
-  :bind (:map evil-normal-state-map
-              ("SPC z f" . 'flycheck-mode)
-              ("SPC z n" . 'flycheck-next-error)
-              ("SPC z p" . 'flycheck-previous-error)
-              ("SPC z l" . 'flycheck-list-errors)
-              ("SPC z F" . 'flycheck-annotate-mode)
-              ))
+)
 #+end_src
 
 ** =imenu=
 #+begin_src emacs-lisp
 (use-package imenu
   :straight nil
-  :after evil
-  :bind (:map evil-normal-state-map
-         ("SPC i m" . 'imenu))
   )
 #+end_src
 
@@ -725,11 +512,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package newcomment
   :straight nil
-  :after evil
-  :bind
-  (:map evil-normal-state-map ("C-/" . 'comment-line))
-  (:map evil-insert-state-map ("C-/" . 'comment-line))
-  (:map evil-visual-state-map ("C-/" . 'comment-or-uncomment-region))
   )
 #+end_src
 
@@ -749,9 +531,6 @@ mark or parenthesis.
 #+begin_src emacs-lisp
 (use-package replace
   :straight nil
-  :after evil
-  :bind
-  (:map evil-visual-state-map ("SPC z r" . 'replace-regexp))
   )
 #+end_src
 
@@ -768,16 +547,11 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package simple
   :straight nil
-  :after evil
   :custom
   (mail-user-agent     'notmuch-user-agent)
   (indent-tabs-mode     nil               )
   :bind
   ("M-Q" . kill-current-buffer)
-  (:map evil-normal-state-map
-        ("SPC SPC" . 'execute-extended-command)
-        ("SPC L c" . 'clone-indirect-buffer)
-        ("SPC L R" . 'read-only-mode))
   :hook (after-init-hook . column-number-mode)
   )
 #+end_src
@@ -786,11 +560,7 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package tramp-cmds
   :straight nil
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC L S" . 'tramp-revert-buffer-with-sudo))
  )
 #+end_src
 
@@ -798,10 +568,6 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package whitespace
   :straight nil
-  :after evil
-  :bind
-  (:map evil-normal-state-map
-        ("SPC s w" . 'whitespace-mode))
   )
 #+end_src
 
@@ -811,9 +577,7 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package dired
   :straight   nil
-  :after      evil;; -collection
   :demand t
-  ;; :commands   (dired dired-jump) ;; :after  evil-collection (test if the evil-collection-mode-list is default value)
   :custom ((dired-listing-switches  "-agho --group-directories-first")
            (dired-kill-when-opening-new-dired-buffer t)
            (dired-hide-details-mode                  t)
@@ -821,10 +585,6 @@ and later sets cursor at that point when you open that file.
                                          "gls"  ;; in case for BSD
                                        "ls")))
 
-  :bind
-  (:map evil-normal-state-map
-        ("SPC d"   . 'dired-jump)
-        ("SPC D s" . 'dired))
 
   ;; (:map dired-mode-map
   ;;       ("q" . 'quit-window       ))
@@ -834,21 +594,6 @@ and later sets cursor at that point when you open that file.
   (dired-mode-hook . dired-omit-mode         )
   (dired-mode-hook . auto-revert-mode        )
   (dired-mode-hook . dired-hide-details-mode )
-  (after-init-hook . 
-                   (lambda (&rest a)
-                     (evil-define-key 'normal dired-mode-map (kbd "SPC")          nil)
-                     (evil-define-key 'normal dired-mode-map (kbd "<backspace>") 'dired-up-directory)
-                     (evil-define-key 'normal dired-mode-map (kbd "<backspace>") 'dired-up-directory)
-                     (evil-define-key 'normal dired-mode-map (kbd "SPC D p")     'dired-preview-mode)
-                     (evil-define-key 'normal dired-mode-map (kbd "C-s")         'dired-omit-mode)
-                     (evil-define-key 'normal dired-mode-map (kbd "a")           'dired-create-empty-file)
-                     (evil-define-key 'normal dired-mode-map (kbd "A")           'dired-create-directory)
-
-                     (evil-define-key 'normal dired-mode-map (kbd "H")   'dired-up-directory)
-                     (evil-define-key 'normal dired-mode-map (kbd "L")   'dired-find-file)
-                     (evil-define-key 'normal dired-mode-map (kbd "J")   '(lambda () (interactive) (if (bound-and-true-p dired-preview-mode) (dired-preview-page-down) (dired-next-line 1)))  )
-                     (evil-define-key 'normal dired-mode-map (kbd "K")   '(lambda () (interactive) (if (bound-and-true-p dired-preview-mode) (dired-preview-page-up) (dired-previous-line 1)))) 
-                     ))
   )
 #+end_src
 
@@ -887,7 +632,6 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package window
   :straight nil
-  :after evil
   :bind (("M-q" . delete-window)
          :repeat-map garid/switch-buffer-repeat
          ("<"  . switch-to-prev-buffer)
@@ -895,10 +639,6 @@ and later sets cursor at that point when you open that file.
          (","  . switch-to-prev-buffer)
          ("."  . switch-to-next-buffer))
 
-  (:map evil-normal-state-map
-        ("SPC L <" . 'switch-to-prev-buffer)
-        ("SPC L >" . 'switch-to-next-buffer)
-        )
   )
 #+end_src
 
@@ -906,10 +646,7 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package windmove
   :straight nil
-  :after (window evil)
   :bind (("M-q"   . delete-window              )
-         ("M-V"   . evil-window-vsplit         )
-         ("M-S"   . evil-window-split          )
 
          ("M-L"   . windmove-right             )
          ("M-H"   . windmove-left              )
@@ -936,12 +673,9 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package ibuffer
   :straight nil
-  :after evil
   :ensure nil
   :bind
   ("C-x C-b" . 'ibuffer)
-  (:map evil-normal-state-map
-        ("SPC L i" . 'ibuffer))
   :config
   (setq ibuffer-expert t)
   (setq ibuffer-display-summary nil)
@@ -1130,27 +864,6 @@ and later sets cursor at that point when you open that file.
   ("M-y" . consult-yank-from-kill-ring)
   ("M-f" . consult-line               )
 
-  (:map evil-normal-state-map
-        ("SPC l"     .  'consult-buffer)
-        ("SPC c I"   .  'consult-info                 )
-        ("SPC c M"   .  'consult-man                  )
-        ("SPC c a"   .  'consult-org-agenda           )
-        ("SPC c b"   .  'consult-bookmark             )
-        ("SPC c c"   .  'garid/consult-preview-change )
-        ("SPC c f"   .  'consult-flymake              )
-        ("SPC c g"   .  'consult-git-grep             )
-        ("SPC c i"   .  'consult-imenu                )
-        ("SPC c m"   .  'consult-mark                 )
-        ("SPC c o"   .  'consult-outline              )
-        ("SPC c p"   .  'consult-project-buffer       )
-        ("SPC c r"   .  'consult-ripgrep              )
-        ("SPC c k"   .  'consult-keep                 )
-        ("SPC s r f" .  'consult-recent-file          )
-        ("SPC c R f" .  'consult-recent-file          )
-        ("SPC p v"   .  'consult-imenu                )
-        ("SPC p s"   .  'consult-git-grep             )
-        ("SPC p d"   .  'consult-flymake              )
-        )
 
   )
 ;; :config
@@ -1372,87 +1085,10 @@ and later sets cursor at that point when you open that file.
 
 
                        (message "hello org mode")
-                       (evil-define-key 'normal org-mode-map (kbd "SPC ,"        ) 'org-ctrl-c-ctrl-c                              )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC j"        ) 'org-next-block                                 )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC k"        ) 'org-previous-block                             )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o C"      ) 'org-capture                                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o O"      ) 'garid/jump-label-def-of-ref-at-point-word      )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T C"    ) 'org-table-toggle-coordinate-overlays           )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T T"    ) 'org-table-toggle-column-width                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T c"    ) 'orgtbl-create-or-convert-from-region           )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T i c"  ) 'org-table-insert-column                        )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T i r"  ) 'org-table-insert-row                           )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T m"    ) 'orgtbl-mode                                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T s"    ) 'org-table-sum                                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o T x"    ) 'org-table-export                               )
-
-                       ;; (evil-define-key 'normal org-mode-map (kbd "SPC t c"    ) 'orgtbl-create-or-convert-from-region        )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t t"    ) 'org-table-toggle-column-width                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t T"    ) 'org-table-transpose-table-at-point             )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t c"    ) 'org-table-toggle-coordinate-overlays           )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t i c"  ) 'org-table-insert-column                        )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t i r"  ) 'org-table-insert-row                           )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t m"    ) 'orgtbl-mode                                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t s"    ) 'org-table-sum                                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC t x"    ) 'org-table-export                               )
-
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o a"      ) 'org-attach                                     )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b ,"    ) 'org-babel-execute-subtree                      )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b d"    ) 'org-babel-detangle                             )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b g d"  ) 'org-babel-tangle-jump-to-org                   )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b i h"  ) 'org-babel-insert-header-arg                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b j S"  ) 'org-babel-goto-src-block-head                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b j r"  ) 'org-babel-goto-named-result                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b j s"  ) 'org-babel-goto-named-src-block                 )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b j"    ) 'org-babel-tangle-jump-to-org                   )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b k"    ) 'org-babel-remove-result-one-or-many            )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b n"    ) 'org-babel-next-src-block                       )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b o"    ) 'org-babel-open-src-block-result                )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b P"    ) 'org-babel-pop-to-session                       )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b p"    ) 'org-babel-previous-src-block                   )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b s"    ) 'org-babel-demarcate-block                      )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b t"    ) 'org-babel-tangle                               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o b v"    ) 'org-babel-view-src-block-info                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o d"      ) 'garid/open-org-link-at-point-with-dired        )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f h"    ) 'consult-org-heading                            )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f l"    ) (lambda () (interactive)  (consult-line "\\\\label{.*}" )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f n"    ) (lambda () (interactive)  (consult-line "^#+name"       )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f r"    ) (lambda () (interactive)  (consult-line "\\\\ref{.*}"   )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f R"    ) (lambda () (interactive)  (consult-line "^#+result"     )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o f s"    ) (lambda () (interactive)  (consult-line "^#+begin_"     )))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o i p"    ) 'yank-media                                     )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o i t"    ) 'garid/org-toggle-display-images-n-edraw        )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l c"    ) 'org-cite-insert                                )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l d"    ) 'garid/org-toggle-link-n-emphasis               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l f N"  ) 'org-footnote-normalize                         )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l f n"  ) 'org-footnote-new                               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l l"    ) 'org-lint                                       )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l n"    ) 'org-next-link                                  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l o"    ) 'org-open-at-point                              )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o l p"    ) 'org-previous-link                              )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o m r"    ) 'org-mode-restart                               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o o"      ) 'org-open-at-point                              )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o p"      ) 'org-latex-preview                              )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s I"    ) 'org-indent-mode                                )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s Y"    ) 'org-id-copy                                    )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s a"    ) 'org-archive-subtree-default-with-confirmation  )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s d"    ) 'org-cut-subtree                                )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s e"    ) 'org-set-effort                                 )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s m"    ) 'org-refile                                     )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s n"    ) 'org-num-mode                                   )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s p"    ) 'org-set-property                               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s s"    ) 'org-sort                                       )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s t"    ) 'org-toggle-narrow-to-subtree                   )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s v"    ) 'org-mark-element                               )
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o s y"    ) 'org-copy-subtree                               )
-                       (evil-define-key 'normal org-mode-map (kbd "z u"          ) 'garid/org-up-heading-dwim                      )
-                       (evil-define-key 'normal org-mode-map (kbd "z j"          ) 'garid/org-up-heading-next-dwim                 )
-                       (evil-define-key 'normal org-mode-map (kbd "z k"          ) 'garid/org-up-heading-prev-dwim                 )
 
 
-                       (evil-define-key '(normal visual) org-mode-map (kbd "SPC o t"  ) 'org-todo       )
-                       (evil-define-key '(normal visual) org-mode-map (kbd "SPC o l i") 'org-insert-link)             
-                       (define-key     evil-normal-state-map          (kbd "SPC o b d") 'org-babel-detangle)
+
+
 
                        ;; --------------------------------------------------------------------------------------------- ;;
                        (defcustom org-inline-image-background nil
@@ -1652,27 +1288,6 @@ https://stackoverflow.com/questions/78982629/in-emacs-how-to-prevent-org-babel-d
   :straight t
   :after    org
   :defer    t 
-  :bind
-  (:map evil-normal-state-map
-        ("SPC n r"    .  'denote-rename-file            )
-        ("SPC n R d"  .  'denote-rename-file-date       )
-        ("SPC n R i"  .  'denote-rename-file-identifier )
-        ("SPC n R s"  .  'denote-rename-file-signature  )
-        ("SPC n R t"  .  'denote-rename-file-keywords   )
-        ("SPC n R k"  .  'denote-rename-file-keywords   )
-        ("SPC n f"    .  'denote-open-or-create         )
-        ("SPC n d"    .  'denote-dired                  )
-        ("SPC n n T"  .  'denote-type                   )
-        ("SPC n n d"  .  'denote-date                   )
-        ("SPC n n s"  .  'denote-subdirectory           )
-        ("SPC n n t"  .  'denote-template               )
-        ("SPC n n S"  .  'denote-signature              )
-        ("SPC n l i"  .  'denote-link                   )
-        ("SPC n l c"  .  'denote-link-or-create         )
-        ("SPC n L b"  .  'denote-find-backlink          )
-        ("SPC n L f"  .  'denote-find-link              )
-        ("SPC n L B"  .  'denote-backlinks              )
-        ("SPC n L a"  .  'denote-add-links              ))
   :custom
   ;; (denote-excluded-directories-regexp  ".*export_.*\\|.*website.*")
   (denote-excluded-directories-regexp ".*export_.*\\|.*website.*\\|\\`data\\'\\|\\`data_large_untracked\\'")
@@ -1720,11 +1335,6 @@ Deferred by default; loaded via keybinding in the Denote config.
   :custom   (denote-journal-title-format "Week-%V %A (Date: %Y-%B-%e)")
 
   ;; denote-journal-directory make new function
-  :bind
-  (:map evil-normal-state-map
-        ("SPC n j n " .  'denote-journal-new-entry             )
-        ("SPC n j e " .  'denote-journal-new-or-existing-entry )
-        )
 
   )
 #+end_src
@@ -1740,13 +1350,6 @@ Deferred by default; loaded via keybinding in the Denote config.
   :straight t
   :after denote
 
-  :bind
-  (:map evil-normal-state-map
-        ;; denote org
-        ("SPC n o d " .  'denote-org-dblock-insert-links )
-        ("SPC n o e " .  'denote-org-extract-org-subtree )
-        ("SPC n o l " .  'denote-org-link-to-heading     )
-        )
   )
 #+end_src
 
@@ -1768,13 +1371,6 @@ Deferred by default; loaded via keybinding in the Denote config.
                              (directory-files "~/BrainDump/"))))
 
   
-  :bind
-  (:map evil-normal-state-map
-        ;; denote silo
-        ("SPC n s t " .  'denote-silo-select-silo-then-command )
-        ("SPC n s d " .  'denote-silo-dired                    )
-        ("SPC n s f " .  'denote-silo-open-or-create           )
-        )
 
   )
 #+end_src
@@ -1905,8 +1501,6 @@ license.
      ("I" "Inbox from" entry (file "~/BrainDump/gtd/inbox.org")      "* TODO %?\nAdded: %U\nFrom: %a" :empty-lines 1 :prepend t)
      ))
 
-  :hook
-  (org-capture-mode-hook . evil-insert-state)
   )
 #+end_src
 *** COMMENT org super agenda
@@ -1975,11 +1569,7 @@ license.
 #+begin_src emacs-lisp
 (use-package consult-todo
   :straight t
-  :after evil
   :defer t
-  :bind (:map evil-normal-state-map
-              ("SPC c t" . 'consult-todo        )
-              ("SPC c T" . 'consult-todo-project))
   )
 #+end_src
 
@@ -2018,23 +1608,10 @@ license.
                                  (wait     . "WAIT")
                                  (canceled . "CNCL")))
 
-  :bind
-  (:map evil-normal-state-map
-        ("SPC o c" .   'org-gtd-capture               )
-        ("SPC o g e" . 'org-gtd-engage                )
-        ("SPC o g p" . 'org-gtd-process-inbox         )
-        ("SPC o g n" . 'org-gtd-show-all-next         )
-        ("SPC o g s" . 'org-gtd-reflect-stuck-projects))
 
   :hook
   (after-init-hook . (lambda ()
                        ;; (org-gtd-mode)
-                       (evil-define-key 'normal org-gtd-clarify-mode-map (kbd "C-c C-c")     'org-gtd-organize)
-                       (evil-define-key 'normal org-agenda-mode-map      (kbd "C-c .")       'org-gtd-agenda-transient)
-                       (evil-define-key 'normal org-mode-map             (kbd "SPC o g c")   'org-gtd-clarify-item)
-                       (evil-define-key 'normal org-mode-map             (kbd "SPC o s c")   'org-gtd-clarify-item)
-                       (evil-define-key 'normal org-mode-map             (kbd "SPC o g a")   'org-gtd-archive-completed-items)
-                       (evil-define-key 'normal org-mode-map             (kbd "SPC o g A")   'org-gtd-archive-item-at-point)
                        )) 
 
   )
@@ -2100,13 +1677,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 
   :hook
   (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x p") 'org-latex-export-to-pdf)
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x P") '(lambda () (interactive)
-                                                                                  (org-latex-export-to-pdf nil t)))
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x o") '(lambda () (interactive)
-                                                                                  (browse-url-xdg-open
-                                                                                   (replace-regexp-in-string
-                                                                                    "\\.tex$" ".pdf" (org-export-output-file-name ".tex")))))
 
                        (defun garid/latex-formattig-headings (todo todo-type priority text tags _info)
                          (concat
@@ -2131,7 +1701,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   ;; :after ox
   :hook
   (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x d") 'org-odt-export-to-odt)
                        (defun my-org-odt-timestamp-unstyled (timestamp _contents info)
                          (let ((use-fields (plist-get info :odt-use-date-fields)))
                            (if (not use-fields)
@@ -2156,7 +1725,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 #+begin_src emacs-lisp
 (use-package ox-html
   :straight nil
-  ;; :after ox
   :demand t
   :custom
   (org-html-validation-link              nil) ;; Don't show validation link
@@ -2166,15 +1734,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   ;; (org-html-head-include-default-style   nil) ;; Use our own styles
   ;; (org-html-head "<link rel=\"stylesheet\" type=\"text/css\" href=\"https://orgmode.org/worg/style/worg.css\"/>" )
   ;; (org-html-head "<link rel=\"stylesheet\" href=\"/home/garid/.config/emacs/org-templates/syntax.css\" type=\"text/css\"/>" )
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x h") 'org-html-export-to-html) 
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x H") '(lambda () (interactive)
-                                                                                  (org-html-export-to-html nil t))) 
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x O") '(lambda () (interactive)
-                                                                                  (browse-url-xdg-open (org-export-output-file-name ".html"))))
-                       
-                       ))
   )
 #+end_src
 
@@ -2183,11 +1742,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 (use-package org-re-reveal
   ;; :after ox
   :straight t
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x r") 'org-re-reveal-export-to-html ) 
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o x R") '(lambda () (interactive) (org-re-reveal-export-to-html nil t))) 
-                       ))
   )
 #+end_src
 
@@ -2281,10 +1835,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
              :branch "master"
              :repo "Stefanomarton/org-ipe")
 
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o i c") 'org-ipe-insert-drawing ) 
-                       ))
   )
 #+end_src
 
@@ -2351,11 +1901,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   (require 'edraw-org)
   (edraw-org-setup-exporter)
 
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o i e") 'edraw-org-edit-regular-file-link                       ) 
-                       (evil-define-key 'normal org-mode-map (kbd "SPC o i i") '(lambda () (interactive) (insert "[[edraw:]]"))        ) 
-                       ))
 
 
   )
@@ -2366,7 +1911,6 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 #+begin_src emacs-lisp
 (use-package org-present
   :straight t
-  :after evil ;;-collection
   )
 #+end_src
 
@@ -2406,16 +1950,7 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 
   :hook
   (python-base-mode-hook . code-cells-mode)
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "[ [")    'code-cells-backward-cell) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "] ]")    'code-cells-forward-cell ) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "[ c")    'code-cells-backward-cell) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "] c")    'code-cells-forward-cell ) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "C-j")    'code-cells-forward-cell ) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "C-k")    'code-cells-backward-cell) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "C-n")    'code-cells-forward-cell ) 
-                       (evil-define-key 'normal outline-minor-mode-map (kbd "C-p")    'code-cells-backward-cell) 
-                       )))
+)
 
 #+end_src
 
@@ -2424,10 +1959,7 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 (use-package comint
   :straight nil
   :bind (:map comint-mode-map ("C-M-l" .  nil)) ;; C-M-l bind for window movement
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal comint-mode-map (kbd "SPC P k")    'comint-send-eof) 
-                       )))
+)
 #+end_src
 
 ** =eldoc=
@@ -2473,20 +2005,6 @@ Emacs Speaks Statistics
 (use-package prog-mode
   :straight nil
   :bind (:map prog-mode-map ("M-q" .  nil))
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal prog-mode-map (kbd "K"      )   'eldoc                           ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "g o"    )   'eglot-find-typeDefinition       ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "] d"    )   'flymake-goto-next-error         ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "[ d"    )   'flymake-goto-prev-error         ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC s e")   'eglot                           ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC v r")   'eglot-rename                    ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC e t")   'eglot-show-type-hierarchy       ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC e h")   'flymake-show-buffer-diagnostics ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC e H")   'flymake-show-project-diagnostics) 
-                       (evil-define-key 'normal prog-mode-map (kbd "SPC p r")   'xref-find-references            ) 
-                       (evil-define-key 'normal prog-mode-map (kbd "g r")       'xref-find-references            ) 
-                       ))
   )
 #+end_src
 
@@ -2510,18 +2028,9 @@ Emacs Speaks Statistics
          :map inferior-python-mode-map
          ("C-l"    . comint-clear-buffer))
 
-  (:map evil-normal-state-map
-        ( "M-n" .  'python-nav-forward-statement        )
-        ( "M-p" .  'python-nav-backward-statement       )
-        ( "SPC P P" .  'run-python                      )
-        ( "SPC P S" .  'garid/set-python-send-buffer    )
-        ( "SPC P L" .  'garid/switch-python-shell-buffer)
-        ( "SPC L P" .  'garid/switch-python-shell-buffer))
 
   :hook
   (python-base-mode-hook . auto-revert-mode)
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal inferior-python-mode-map (kbd "SPC P r"      )   'python-shell-restart)))
   )
 
 
@@ -2607,10 +2116,6 @@ Emacs Speaks Statistics
          ("M-*" . tempel-insert)
 
          ("M-i" . tempel-complete)
-         ;; (:map evil-normal-state-map
-         ;;       ("M-i" .     'tempel-complete)
-         ;;       ("M-I" .     'tempel-complete)
-         ;;       )
          )
 
   :custom
@@ -2693,11 +2198,8 @@ Emacs Speaks Statistics
 (use-package compile
   :straight nil
   :defer t
-  :after evil
   :custom
   (compilation-scroll-output t)
-  :bind (:map evil-normal-state-map
-              ("SPC <" .     'recompile))
   )
 #+end_src
 
@@ -2719,8 +2221,6 @@ Emacs Speaks Statistics
 
   ;; Optionally use TAB for cycling, default is `corfu-complete'.
   :bind
-  (:map evil-normal-state-map
-        ("SPC s c o"  . 'corfu-mode))
   (:map corfu-map
         ("M-SPC"      . corfu-insert-separator )
         ;; ("TAB"     . corfu-insert           )
@@ -2859,33 +2359,7 @@ Emacs Speaks Statistics
      (project-any-command  "Other"          )))
 
 
-  :bind (:map evil-normal-state-map
-              ("SPC p b" .     'project-switch-to-buffer)
-              ("SPC p c" .     'project-recompile)
-              ("SPC p C" .     'project-compile)
-              ("SPC p d" .     'project-dired)
-              ("SPC p D" .     'project-find-dir)
-              ("SPC p e" .     'project-eshell)
-              ("SPC p f" .     'project-find-file)
-              ("SPC p k" .     'project-kill-buffers)
-              ("SPC p l" .     'consult-project-buffer)
-              ("SPC p L" .     'project-list-buffers)
-              ("SPC p q r r" . 'project-query-replace-regexp)
-              ("SPC p s" .     'project-find-regexp)
-              ("SPC p z" .     'project-switch-project)
 
-              ( "C-SPC p c"     . (lambda () (interactive) (project-other-window-command) (project-recompile))            )
-              ( "C-SPC p C"     . (lambda () (interactive) (project-other-window-command) (project-compile))              )
-              ( "C-SPC p d"     . (lambda () (interactive) (project-other-window-command) (project-dired))                )
-              ( "C-SPC p D"     . (lambda () (interactive) (project-other-window-command) (project-find-dir))             )
-              ( "C-SPC p e"     . (lambda () (interactive) (project-other-window-command) (project-eshell))               )
-              ( "C-SPC p f"     . (lambda () (interactive) (project-other-window-command) (project-find-file))            )
-              ( "C-SPC p k"     . (lambda () (interactive) (project-other-window-command) (project-kill-buffers))         )
-              ( "C-SPC p l"     . (lambda () (interactive) (project-other-window-command) (consult-project-buffer))       )
-              ( "C-SPC p L"     . (lambda () (interactive) (project-other-window-command) (project-list-buffers))         )
-              ( "C-SPC p q r r" . (lambda () (interactive) (project-other-window-command) (project-query-replace-regexp)) )
-              ( "C-SPC p s"     . (lambda () (interactive) (project-other-window-command) (project-find-regexp))          )
-              ( "C-SPC p z"     . (lambda () (interactive) (project-other-window-command) (project-switch-project))       ))
   )
 #+end_src
 
@@ -2895,9 +2369,6 @@ Emacs Speaks Statistics
 (use-package magit
   :straight t
   :defer    t
-  :bind (:map evil-normal-state-map
-              ("SPC g m" . 'magit-status        )
-              ("SPC g d" . 'magit-ediff-compare ))
   )
 #+end_src
 
@@ -2908,14 +2379,6 @@ Similar to vim-signify.
   :delight  " gtg"
   :straight t
   :bind
-  (:map evil-normal-state-map
-        ( "SPC g S" .  'git-gutter:stage-hunk        )
-        ( "SPC g s" .  'git-gutter:popup-hunk        )
-        ( "SPC g u" .  'git-gutter:update-all-windows)
-        ( "SPC g r" .  'git-gutter:revert-hunk       )
-        ( "SPC g g" .  'git-gutter-mode              )
-        ( "SPC g n" .  'git-gutter:next-hunk         )
-        ( "SPC g p" .  'git-gutter:previous-hunk     ))
   (:repeat-map git-gutter:repeat-map
                ("n" . git-gutter:next-hunk     )
                ("p" . git-gutter:previous-hunk )
@@ -2947,15 +2410,9 @@ Similar to vim-signify.
 #+begin_src emacs-lisp
 (use-package eshell
   :straight nil
-  :after evil ;; -collection
-  :bind (:map evil-normal-state-map
-              ( "SPC t e" .  'eshell ))
   :hook
   (eshell-mode-hook . compilation-shell-minor-mode)
   (after-init-hook . eshell-atuin-mode)
-  (after-init-hook . (lambda ()
-                       (evil-define-key '(normal insert) eshell-mode-map (kbd "C-r" ) 'eshell-atuin-history)
-                       ))
   )
 #+end_src
 
@@ -2973,8 +2430,6 @@ Similar to vim-signify.
   :straight t
   :bind
   ("<f9>"  .  harpoon-quick-menu-hydra  )
-  (:map evil-normal-state-map
-        ("SPC B H"   .  'harpoon-quick-menu-hydra))
   )
 #+end_src
 
@@ -2983,13 +2438,7 @@ Similar to vim-signify.
 (use-package outline
   :straight (:type built-in)
   ;; :config
-  ;; (evil-define-key 'normal outline-minor-mode-map (kbd "g n") 'outline-forward-same-level) 
-  ;; (evil-define-key 'normal outline-minor-mode-map (kbd "g p") 'outline-backward-same-level) 
 
-  :bind
-  (:map evil-normal-state-map
-        ( "g n" .  'outline-forward-same-level)
-        ( "g p" .  'outline-backward-same-level))
 
   )
 #+end_src
@@ -3009,11 +2458,7 @@ Probably requires external =rg= command.
 #+begin_src emacs-lisp
 (use-package rg
   :straight t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC r g" .  'rg))
 
   )
 #+end_src
@@ -3027,22 +2472,13 @@ Probably requires external =rg= command.
   ;; :demand nil
   :custom   (gptel-default-mode 'org-mode)
 
-  :bind
-  (:map evil-normal-state-map
-        ("SPC G p" .  'gptel)
-        ("SPC L g" .  'gptel)
-        ("SPC G m" .  'gptel-menu))
 
-  (:map evil-visual-state-map
-        ("g r"     .  'gptel-rewrite))
 
   :hook
   (after-init-hook . (lambda ()
                        (setopt gptel-model        'gpt-5.4-nano)
                        (setopt gptel-backend      (gptel-make-openai "OpenAI" :key 'gptel-api-key-from-auth-source))
 
-                       (evil-define-key 'normal git-commit-mode-map (kbd "SPC g c")   'gptel-commit)
-                       (evil-define-key 'normal git-commit-mode-map (kbd "SPC g C")   'gptel-commit-rationale)
                        ))
   )
 #+end_src
@@ -3060,11 +2496,6 @@ Probably requires external =rg= command.
   :custom
   (gptel-commit-stream t)
 
-  ;; :bind
-  ;; (:map evil-normal-state-map 
-  ;;       ("SPC g c" . 'gptel-commit)
-  ;;       ("SPC g C" . 'gptel-commit-rationale)
-  ;;       )
   )
 #+end_src
 
@@ -3075,19 +2506,8 @@ Probably requires external =rg= command.
 (use-package ispell
   :straight nil
   :defer t
-  :after evil
   :custom
   (ispell-alternate-dictionary "/home/garid/.config/emacs/ispell-wl.txt")
-  :bind
-  (:map evil-normal-state-map
-        ("SPC z s w"  . 'ispell-word                       )
-        ("SPC z s r"  . 'ispell-region                     )
-        ("SPC z s C"  . 'ispell-comments-and-strings       )
-        ("SPC z s c"  . 'ispell-comment-or-string-at-point )
-        ("SPC z s b"  . 'ispell-buffer                     )
-        ("SPC z s m"  . 'ispell-message                    )
-        ("SPC z s q"  . 'ispell-kill-ispell                )
-        ("SPC z s l"  . 'ispell-change-dictionary          ))
 
   )
 #+end_src
@@ -3116,12 +2536,7 @@ environment.systemPackages = with pkgs; [
 #+begin_src emacs-lisp
 (use-package mw-thesaurus
   :straight t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ( "SPC z s t" .  'mw-thesaurus-lookup-at-point )
-        ( "SPC z s T" .  'mw-thesaurus-lookup          ))
 )
 #+end_src
 
@@ -3133,9 +2548,6 @@ environment.systemPackages = with pkgs; [
 (use-package focus
   :straight t
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC s f m" . 'focus-mode))
   )
 #+end_src
 
@@ -3152,8 +2564,6 @@ environment.systemPackages = with pkgs; [
 
   (pdf-view-mode-hook . (lambda () (blink-cursor-mode -1)));; this was causing pdf-view-mode's border to blink annoyingly
   ;; (pdf-view-mode-hook . pdf-view-roll-minor-mode) ;; roll
-  :config
-  (evil-define-key 'normal pdf-view-mode-map (kbd "SPC") nil)
   )
 
 #+end_src
@@ -3244,7 +2654,6 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package notmuch
   :straight t
-  :after    evil ;; -collection
   :defer    t
   :custom
   (notmuch-search-oldest-first nil)
@@ -3296,10 +2705,6 @@ Also needed to change home nix:
   :bind
   (:map notmuch-show-mode-map
         ( "RET"     .  'push-button ))
-  (:map evil-normal-state-map
-        ;; ( "RET"     .  'push-button ) <--  this is global evil thus wrong only should be in notmuch-show-mode
-        ( "SPC m a" .  'notmuch )
-        ( "SPC m n" .  'notmuch-mua-new-mail ))
     ;;      "SPC o o" 'notmuch-show-interactively-view-part) ;; probably no need
 
   )
@@ -3388,11 +2793,6 @@ Also needed to change home nix:
                              :with-author nil
                              :with-toc nil))
 
-  :hook
-  (after-init-hook . (lambda ()
-                       (evil-define-key 'normal notmuch-message-mode-map (kbd "SPC m m m") 'org-mime-edit-mail-in-org-mode) 
-                       (evil-define-key 'normal notmuch-message-mode-map (kbd "SPC m m h") 'org-mime-htmlize              ) 
-                       ))
 
   )
 #+end_src
@@ -3401,11 +2801,7 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package consult-notmuch
   :straight t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC m s" .  'consult-notmuch))
   )
 #+end_src
 
@@ -3414,11 +2810,7 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package ol-notmuch
   :straight  t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC o l s" . 'org-store-link))
   )
 #+end_src
 
@@ -3428,11 +2820,6 @@ Also needed to change home nix:
 (use-package command-log-mode
   :straight t
   :commands global-command-log-mode clm/open-command-log-buffer
-  :bind
-  (:map evil-normal-state-map
-        ("SPC s c l" .  (lambda () (interactive) (global-command-log-mode) (clm/open-command-log-buffer)))
-        ("SPC s c L" .  'clm/command-log-clear)
-        )
   )
 #+end_src
 ** =apheleia= formatter
@@ -3444,9 +2831,6 @@ Also needed to change home nix:
   :custom
   (fill-column 115)
   (apheleia-formatters-respect-fill-column t)
-  :bind
-  (:map evil-normal-state-map
-        ("SPC v q" . 'apheleia-format-buffer))
 
   :hook (prog-mode-hook . apheleia-mode)
   )
@@ -3456,13 +2840,7 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package crux
   :straight t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC L d"    . 'crux-delete-file-and-buffer)
-        ("SPC L s"    . 'crux-create-scratch-buffer )
-        ("SPC s r d"  . 'crux-recentf-find-directory))
   )
 #+end_src
 ** =hydra=
@@ -3479,9 +2857,6 @@ Also needed to change home nix:
 (use-package gif-screencast
   :straight t
   :defer t
-  :bind
-  (:map evil-normal-state-map
-           ("SPC s s s" . 'gif-screencast-start-or-stop))
   :custom
   (gif-screencast-program "hyprshot")
   (gif-screencast-args    '("-m" "window" "-m" "active" "-o" "/" "-f"))
@@ -3501,34 +2876,18 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package google-translate
   :straight t
-  :after evil
   :defer t
   :init
   (setq google-translate-translation-directions-alist '(("ja" . "en") ;; This only works with :init
                                                         ("en" . "ja") ;; won't work with :custom & :config
                                                         ("en" . "mn")
                                                         ("mn" . "en")))
-  :bind
-  (:map evil-normal-state-map ("SPC G t" . 'google-translate-smooth-translate))
-  (:map evil-visual-state-map ("SPC G t" . 'google-translate-smooth-translate))
   )
 
 (use-package google-this
   :straight t
-  :after evil
   :defer t
-  :bind
-  (:map evil-normal-state-map
-        ("SPC G w" . 'google-this-forecast)
-        ("SPC G s" . 'google-this-search  )
-        ("SPC G r" . 'google-this-region  )
-        ("SPC G M" . 'google-this-maps    ))
 
-  (:map evil-visual-state-map
-        ("SPC G w" . 'google-this-forecast)
-        ("SPC G s" . 'google-this-search  )
-        ("SPC G r" . 'google-this-region  )
-        ("SPC G M" . 'google-this-maps    ))
 
   )
 #+end_src
@@ -3550,10 +2909,8 @@ Also needed to change home nix:
              :branch "main"
              :repo "xenodium/ytr")
   :commands (ytr)
-  :hook (ytr-mode-hook . evil-emacs-state)
 
-  :bind (;;#:map evil-normal-state-map
-         ("M-<f12>" . ytr))
+  :bind (("M-<f12>" . ytr))
   )
 #+end_src
 
@@ -3561,7 +2918,7 @@ Also needed to change home nix:
 #+begin_src emacs-lisp
 (use-package pass
   :straight t
-  :bind (:map evil-normal-state-map ("SPC p a" . pass)))
+   )
 #+end_src
 
 * Custom set variable:
