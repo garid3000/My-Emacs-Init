@@ -19,7 +19,7 @@ run:
 #+end_src
 
 * Package manager:
-** Turning off the package.el                                                    :early_init:
+** Turning off the package.el                                                   :early_init:
 #+begin_src emacs-lisp :tangle ./early-init.el
 ;; -*- lexical-binding: t; -*-
 (setq package-enable-at-startup nil)
@@ -61,6 +61,7 @@ run:
 (use-package compile-angel
   :demand t
   :straight t
+  :delight ""
   :config
   ;; Set `compile-angel-verbose' to nil to disable compile-angel messages.
   ;; (When set to nil, compile-angel won't show which file is being compiled.)
@@ -517,8 +518,7 @@ run:
 
 #+begin_src emacs-lisp
 (use-package emacs
-  :straight nil
-  ;; :demand t
+  :straight (:type built-in)
   :init
   (setq-default tab-width 4)
   ;; (setq-default truncate-lines t)             ;; <----------------------- tests ---------------
@@ -528,11 +528,6 @@ run:
   (tooltip-mode          -1)   ; Disable tooltips
   (menu-bar-mode         -1)   ; Disable the menu bar
   ;; (set-fringe-mode       10)   ; Give some breathing room
-
-
-
-
-
   :custom
   (delete-by-moving-to-trash    t) ;; deletes to trash
   (nobreak-char-display       nil) ;; <= NBSP
@@ -546,12 +541,20 @@ run:
                                   ("Europe/Rome"      "Rome"        )
                                   ("Asia/Manila"      "Manila"      )))
 
-  :bind (:map minibuffer-local-map
-              ( "M-f" . forward-word ))
+  :bind (
+         ("C-x t s" . garid/new-org-scratch)
+         :map minibuffer-local-map
+         ( "M-f" . forward-word )
+         :repeat-map garid/windows-related
+         ("o" . other-window          )
+         ("O" . other-window-backward )
+         ("0" . delete-window         )
+         )
+  
   :hook
   (after-init-hook . (lambda ()
-                          (call-process-shell-command
-                           "notify-send \"Emacs\" \"Emacs startup initialized\"")))
+                       (call-process-shell-command
+                        "notify-send \"Emacs\" \"Emacs startup initialized\"")))
   )
 
 (defun garid/new-org-scratch ()
@@ -583,6 +586,7 @@ run:
     (file-name-directory (buffer-file-name)) ;; get the current buffer's directory
     " &")))
 #+end_src
+
 ** =ffap=
 #+begin_src emacs-lisp
 (use-package ffap
@@ -750,12 +754,12 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package window
   :straight nil
-  :bind (("M-q" . delete-window)
-         :repeat-map garid/switch-buffer-repeat
-         ("<"  . switch-to-prev-buffer)
-         (">"  . switch-to-next-buffer)
-         (","  . switch-to-prev-buffer)
-         ("."  . switch-to-next-buffer))
+  ;; :bind (("M-q" . delete-window)
+  ;;        :repeat-map garid/switch-buffer-repeat
+  ;;        ("<"  . switch-to-prev-buffer)
+  ;;        (">"  . switch-to-next-buffer)
+  ;;        (","  . switch-to-prev-buffer)
+  ;;        ("."  . switch-to-next-buffer))
 
   )
 #+end_src
@@ -764,27 +768,28 @@ and later sets cursor at that point when you open that file.
 #+begin_src emacs-lisp
 (use-package windmove
   :straight nil
-  :bind (("M-q"   . delete-window              )
+  ;; :bind (("M-q"   . delete-window              )
 
-         ("M-L"   . windmove-right             )
-         ("M-H"   . windmove-left              )
-         ("M-J"   . windmove-down              )
-         ("M-K"   . windmove-up                )
+  ;;        ("M-L"   . windmove-right             )
+  ;;        ("M-H"   . windmove-left              )
+  ;;        ("M-J"   . windmove-down              )
+  ;;        ("M-K"   . windmove-up                )
 
-         ("C-M-l" . windmove-swap-states-right )
-         ("C-M-h" . windmove-swap-states-left  )
-         ("C-M-j" . windmove-swap-states-down  )
-         ("C-M-k" . windmove-swap-states-up    )
+  ;;        ("C-M-l" . windmove-swap-states-right )
+  ;;        ("C-M-h" . windmove-swap-states-left  )
+  ;;        ("C-M-j" . windmove-swap-states-down  )
+  ;;        ("C-M-k" . windmove-swap-states-up    )
 
-         ;; :repeat-map garid/windmove-repeat
-         ;; ("="   . balance-windows              )
-         ;; ("{"   . shrink-window-horizontally   )
-         ;; ("}"   . enlarge-window-horizontally  )
-         ;; ("[".    shrink-window                )
-         ;; ("]".    enlarge-window               )
-         ;; :exit
-         ;; ("RET"   . nil                        )
-         ))
+  ;;        ;; :repeat-map garid/windmove-repeat
+  ;;        ;; ("="   . balance-windows              )
+  ;;        ;; ("{"   . shrink-window-horizontally   )
+  ;;        ;; ("}"   . enlarge-window-horizontally  )
+  ;;        ;; ("[".    shrink-window                )
+  ;;        ;; ("]".    enlarge-window               )
+  ;;        ;; :exit
+  ;;        ;; ("RET"   . nil                        )
+  ;;        )
+  )
 #+end_src
 
 ** =ibuffer=
@@ -978,9 +983,9 @@ and later sets cursor at that point when you open that file.
   :custom
   (consult-preview-key (list :debounce 0.5 'any))
 
-  :bind
-  ("M-y" . consult-yank-from-kill-ring)
-  ("M-f" . consult-line               )
+  ;; :bind
+  ;;  ("M-y" . consult-yank-from-kill-ring)
+  ;;  ("M-f" . consult-line               )
 
 
   )
@@ -1061,17 +1066,17 @@ and later sets cursor at that point when you open that file.
 
 * Org related
 ** Core org
-*** =org=: org-mode configuration                                                   :builtin:
+*** =org=: org-mode configuration                                                  :builtin:
 #+caption: org config
 #+name: lst_org
 #+begin_src emacs-lisp
 (use-package org
-  ;; :straight t
   :straight (:type built-in)
   :demand t ;;
   ;; :defer t
   :delight "org"
-  :bind (:map org-mode-map
+  :bind (
+         :map org-mode-map
               ("C-S-k"         . org-previous-visible-heading   )
               ("C-S-j"         . org-next-visible-heading       )
               ("C-k"           . org-backward-heading-same-level)
@@ -1367,7 +1372,7 @@ and later sets cursor at that point when you open that file.
   :hook     (org-mode-hook . org-auto-tangle-mode))
 #+end_src
 
-*** org-babel languages related                                                        :ob:
+*** org-babel languages related                                                         :ob:
 #+begin_src emacs-lisp
 (use-package plantuml-mode :after org :straight t
   :custom
@@ -1693,7 +1698,7 @@ license.
 
 #+RESULTS:
 
-*** =org-edna= for GTD
+*** COMMENT =org-edna= for GTD
 #+begin_src emacs-lisp
 (use-package org-edna
   :straight t
@@ -1704,7 +1709,7 @@ license.
   ;; (after-init-hook . org-edna-mode)
   )
 #+end_src
-*** =org-gtd=
+*** COMMENT =org-gtd=
 :PROPERTIES:
 :ID:       org-gtd-2026-06-29-16-56-54
 :END:
@@ -2032,10 +2037,75 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   )
 #+end_src
 
-* Programming languages
-** =arduino=
+* Main programmiwng language
+** =python=
 #+begin_src emacs-lisp
-(use-package arduino-mode :straight t :defer t)
+(use-package python
+  ;;:straight t
+  ;; :bind (
+  ;;        ("M-["    . python-nav-backward-defun     )
+  ;;        ("M-]"    . python-nav-forward-defun      )
+
+ ;;; ;         :repeat-map my/python-repeat-map
+  ;;        ("e"      . python-nav-forward-block      )
+  ;;        ("a"      . python-nav-backward-block     )
+  ;;        ("["      . python-nav-backward-defun     )
+  ;;        ("]"      . python-nav-forward-defun      )
+  ;;        ("p"      . python-nav-backward-statement )
+  ;;        ("n"      . python-nav-forward-statement  )
+  ;;        ("b"      . python-nav-backward-sexp      )
+  ;;        ("f"      . python-nav-forward-sexp       )
+
+ ;;; ;         :map inferior-python-mode-map
+  ;;        ("C-l"    . comint-clear-buffer)
+
+ ;;; ;         )
+
+
+  :hook
+  (python-base-mode-hook . auto-revert-mode)
+  )
+
+
+(defun garid/run-pydev-python ()
+  ""
+  (interactive)
+  (run-python "/home/garid/.local/pydev/bin/python"))
+
+(defun garid/switch-python-shell-buffer ()
+  ""
+  (interactive)
+  (switch-to-buffer
+   (completing-read "Choose inferior-python-mode buffer "
+                    (cl-loop for buf in (buffer-list)
+                             if (with-current-buffer buf
+                                  (eq major-mode 'inferior-python-mode))
+                             collect (buffer-name buf)))))
+
+(defun garid/set-python-send-buffer ()
+  ""
+  (interactive)
+  (setq python-shell-buffer-name
+        (string-remove-suffix
+         "*"
+         (string-remove-prefix
+          "*"
+          (completing-read "Choose inferior-python-mode buffer "
+                           (cl-loop for buf in (buffer-list)
+                                    if (with-current-buffer buf
+                                         (eq major-mode 'inferior-python-mode))
+                                    collect (buffer-name buf)))))))
+#+end_src
+
+#+RESULTS:
+: comint-clear-buffer
+
+** =prog-mode=
+#+begin_src emacs-lisp
+(use-package prog-mode
+  :straight nil
+  ;; :bind (:map prog-mode-map ("M-q" .  nil))
+  )
 #+end_src
 
 ** =code-cells-mode=
@@ -2077,19 +2147,19 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
   :bind (:map comint-mode-map ("C-M-l" .  nil)) ;; C-M-l bind for window movement
 )
 #+end_src
-
-** =eldoc=
+* Programming languages
+** COMMENT =arduino=
 #+begin_src emacs-lisp
-(use-package eldoc
-  :straight nil)
+(use-package arduino-mode :straight t :defer t)
 #+end_src
-** =elixir= 
+
+** COMMENT =elixir= 
 #+begin_src emacs-lisp
 (use-package elixir-mode :straight t :defer t)
 (use-package ob-elixir   :straight t :defer t)
 #+end_src
 
-** ESS (for Rlang)                                                                      :ob:
+** COMMENT ESS (for Rlang)                                                              :ob:
 Emacs Speaks Statistics
 
 #+begin_src emacs-lisp
@@ -2116,73 +2186,6 @@ Emacs Speaks Statistics
 (use-package nix-mode :straight t :defer t)
 (use-package ob-nix   :straight t :defer t)
 #+end_src
-** =prog-mode=
-#+begin_src emacs-lisp
-(use-package prog-mode
-  :straight nil
-  :bind (:map prog-mode-map ("M-q" .  nil))
-  )
-#+end_src
-
-** =python=
-#+begin_src emacs-lisp
-(use-package python
-  ;;:straight t
-  :bind (("M-["    . python-nav-backward-defun     )
-         ("M-]"    . python-nav-forward-defun      )
-
-         :repeat-map my/python-repeat-map
-         ("e"      . python-nav-forward-block      )
-         ("a"      . python-nav-backward-block     )
-         ("["      . python-nav-backward-defun     )
-         ("]"      . python-nav-forward-defun      )
-         ("p"      . python-nav-backward-statement )
-         ("n"      . python-nav-forward-statement  )
-         ("b"      . python-nav-backward-sexp      )
-         ("f"      . python-nav-forward-sexp       )
-
-         :map inferior-python-mode-map
-         ("C-l"    . comint-clear-buffer))
-
-
-  :hook
-  (python-base-mode-hook . auto-revert-mode)
-  )
-
-
-(defun garid/run-pydev-python ()
-  ""
-  (interactive)
-  (run-python "/home/garid/.local/pydev/bin/python"))
-
-(defun garid/switch-python-shell-buffer ()
-  ""
-  (interactive)
-  (switch-to-buffer
-   (completing-read "Choose inferior-python-mode buffer "
-                    (cl-loop for buf in (buffer-list)
-                             if (with-current-buffer buf
-                                  (eq major-mode 'inferior-python-mode))
-                             collect (buffer-name buf)))))
-
-(defun garid/set-python-send-buffer ()
-  ""
-  (interactive)
-  (setq python-shell-buffer-name
-        (string-remove-suffix
-         "*"
-         (string-remove-prefix
-          "*"
-          (completing-read "Choose inferior-python-mode buffer "
-                           (cl-loop for buf in (buffer-list)
-                                    if (with-current-buffer buf
-                                         (eq major-mode 'inferior-python-mode))
-                                    collect (buffer-name buf)))))))
-#+end_src
-
-#+RESULTS:
-: comint-clear-buffer
-
 ** =scad-mode=                                                                            :ob:
 #+begin_src emacs-lisp
 (use-package scad-mode :straight t :defer t)
@@ -2208,17 +2211,10 @@ Emacs Speaks Statistics
 #+end_example
 
 ** scheme related
-
 #+begin_src emacs-lisp
 (use-package geiser :straight t)
 (use-package geiser-guile :straight t)
-;; (setq geiser-default-implementation 'racket)
-;; (setq geiser-scheme-implementation 'racket)
 #+end_src
-
-#+RESULTS:
-: #s(hash-table data (:use-package (27349 40807 288040 957000) :init (27349 40807 288038 663000) :config (27349 40807 288027 562000) :config-secs (0 0 1 593000) :init-secs (0 0 109245 696000) :use-package-secs (0 0 816961 567000)))
-
 
 * Coding input
 ** =tempel=: snippet system
@@ -2231,7 +2227,7 @@ Emacs Speaks Statistics
   :bind (("M-8" . tempel-complete) ;; Alternative tempel-expand
          ("M-*" . tempel-insert)
 
-         ("M-i" . tempel-complete)
+         ;;("M-i" . tempel-complete)
          )
 
   :custom
@@ -2287,12 +2283,16 @@ Emacs Speaks Statistics
 #+end_src
 
 * Coding LSP & jumping around
-** =xref=
+** =eldoc=                                                                           :builtin:
+#+begin_src emacs-lisp
+(use-package eldoc
+  :straight (:type built-in))
+#+end_src
+
+** =xref=                                                                            :builtin:
 #+begin_src emacs-lisp
 (use-package xref
-  :straight nil
-  :defer t
-  )
+  :straight (:type built-in))
 #+end_src
 
 ** =cape=: completion at point extensions
@@ -2309,17 +2309,17 @@ Emacs Speaks Statistics
 )
 #+end_src
 
-** =compile=
+** =compile=                                                                         :builtin:
 #+begin_src emacs-lisp
 (use-package compile
-  :straight nil
+  :straight (:type built-in)
   :defer t
   :custom
   (compilation-scroll-output t)
   )
 #+end_src
 
-** =corfu=: completion
+** COMMENT =corfu=: completion
 #+begin_src emacs-lisp
 (use-package corfu
   :straight t
@@ -2357,12 +2357,10 @@ Emacs Speaks Statistics
   )
 #+end_src
 
-** Completion preview mode                                                         :builtin:
+** =completion-preview= mode                                                         :builtin:
 #+begin_src emacs-lisp
 (use-package completion-preview
-  ;; :straight nil
   :straight (:type built-in)
-
   :bind (
          :map completion-preview-active-mode-map
          ("<tab>"      . completion-preview-complete       )
@@ -2549,17 +2547,13 @@ Similar to vim-signify.
   )
 #+end_src
 
-** =outline=                                                              :jamescherti:
+** =outline=                                                                     :jamescherti:
 #+begin_src emacs-lisp
 (use-package outline
   :straight (:type built-in)
   ;; :config
-
-
   )
 #+end_src
-
-
 ** =outline-indent=                                                              :jamescherti:
 #+begin_src emacs-lisp
 (use-package outline-indent
@@ -2616,7 +2610,7 @@ Probably requires external =rg= command.
 #+end_src
 
 * Writing & Reading
-** Spelling & synonyms
+** COMMENT Spelling & synonyms
 *** =ispell= configuration
 #+begin_src emacs-lisp
 (use-package ispell
@@ -2656,7 +2650,7 @@ environment.systemPackages = with pkgs; [
 )
 #+end_src
 
-** Writing package
+** COMMENT Writing package
 #+begin_src emacs-lisp
 (use-package darkroom
   :straight t)
@@ -2684,7 +2678,7 @@ environment.systemPackages = with pkgs; [
 
 #+end_src
 
-** COMMENT also pdf reader                                                                    :test:
+** COMMENT also pdf reader                                                            :test:
 #+begin_src emacs-lisp
 ;; (use-package reader)
 #+end_src
@@ -2730,9 +2724,8 @@ Also needed to change home nix:
       ]
     );
   };
-
   
-** =captain= Capitalizes first word of sentences.
+** COMMENT =captain= Capitalizes first word of sentences.
 #+begin_src emacs-lisp
 (use-package captain
   :straight t
@@ -2751,7 +2744,7 @@ Also needed to change home nix:
   )
 #+end_src
 
-** =tmr=: timer may ring                                                             :by_prot:
+** COMMENT =tmr=: timer may ring                                                     :by_prot:
 #+begin_src emacs-lisp
 (use-package tmr :straight t :defer t)
 #+end_src
@@ -2818,10 +2811,10 @@ Also needed to change home nix:
                                      :query "tag:todo  and tag:bps"
                                      :sort-order newest-first
                                      :key ,(kbd "t"))))
-  :bind
-  (:map notmuch-show-mode-map
-        ( "RET"     .  'push-button ))
-    ;;      "SPC o o" 'notmuch-show-interactively-view-part) ;; probably no need
+  ;;   :bind
+  ;;   (:map notmuch-show-mode-map
+  ;;         ( "RET"     .  'push-button ))
+  ;;     ;;      "SPC o o" 'notmuch-show-interactively-view-part) ;; probably no need
 
   )
 
@@ -2976,16 +2969,13 @@ Also needed to change home nix:
   :custom
   (gif-screencast-program "hyprshot")
   (gif-screencast-args    '("-m" "window" "-m" "active" "-o" "/" "-f"))
-  ;; for niri 
-  ;; (setq gif-screencast-program "niri")
-  ;; (setq gif-screencast-args    '("msg" "action" "screenshot-window" "--path"))
   )
 #+end_src
 ** garbage-collect
 #+begin_src emacs-lisp
 (use-package gcmh
   :straight t
-  :delight " gb"
+  :delight ""
   :hook (after-init-hook . gcmh-mode))
 #+end_src
 ** google related
@@ -3033,8 +3023,7 @@ Also needed to change home nix:
 ** pass
 #+begin_src emacs-lisp
 (use-package pass
-  :straight t
-   )
+  :straight t)
 #+end_src
 
 * Custom set variable:
