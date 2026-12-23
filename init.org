@@ -2562,7 +2562,6 @@ Similar to vim-signify.
 #+begin_src emacs-lisp
 (use-package outline
   :straight (:type built-in)
-  ;; :config
   )
 #+end_src
 ** =outline-indent=                                                              :jamescherti:
