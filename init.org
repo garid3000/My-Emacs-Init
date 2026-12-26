@@ -346,7 +346,20 @@ run:
 (use-package face-remap
   :delight ""
   :straight (:type built-in)
-  :hook (org-mode-hook . variable-pitch-mode))
+  :hook (org-mode-hook . variable-pitch-mode)
+  :config
+
+  ;; followin is setting that increasing font
+  ;; sure why it originally failed to increase/ decrease wihtout following section
+  ;; it was something like: something divided by zero which caused issue previously
+  (defun my-text-scale-max-amount (original)
+    (if (and (display-graphic-p) (<= (display-pixel-width) 1))
+        (log (/ (float (min (frame-pixel-width) #xffff))
+                (frame-char-width))
+             text-scale-mode-step)
+      (funcall original)))
+  (advice-add 'text-scale-max-amount :around #'my-text-scale-max-amount)
+  )
 #+end_src
 
 ** =modus= theme                                                                     :by_prot:
