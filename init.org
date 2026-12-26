@@ -150,6 +150,7 @@ run:
    '("l"   . consult-buffer)
    '("SPC" . project-find-file)
    '("a"   . avy-goto-char-2)
+   '("z h"   . highlight-symbol-at-point)
 
    )
   
@@ -986,7 +987,13 @@ and later sets cursor at that point when you open that file.
   ;; :bind
   ;;  ("M-y" . consult-yank-from-kill-ring)
   ;;  ("M-f" . consult-line               )
-
+  :bind
+  ("C-x C-c"     .  nil) ;; I hardly ever use save-buffers-kill-terminal
+  ("C-x C-c r f" .  consult-recent-file)
+  ("C-x C-c o f" .  consult-org-heading)
+  ("C-x C-c i"   .  consult-imenu)
+  ("C-x C-c f"   .  consult-line)
+  ("C-x C-c p"   .  garid/consult-preview-change)
 
   )
 ;; :config
