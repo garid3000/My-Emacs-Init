@@ -578,8 +578,8 @@ run:
          ("b" . backward-word )
          ("e" . forward-sentence)
          ("a" . backward-sentence)
-         ("{" . forward-paragraph)
-         ("}" . backward-paragraph)
+         ("}" . forward-paragraph)
+         ("{" . backward-paragraph)
          :repeat-map garid/page-forward-backward
          ("[" . forward-page )
          ("]" . backward-page )
