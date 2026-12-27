@@ -585,6 +585,16 @@ run:
          :repeat-map garid/func-forward-backward
          ("a" . forward-function )
          ("e" . backward-function )
+         :repeat-map garid/list-forward-backward
+         ("n" . forward-list )
+         ("p" . backward-list )
+         ("d" . down-list )
+         ("u" . backward-up-list )
+         :repeat-map garid/sexp-forward-backward
+         ("f" . forward-sexp )
+         ("b" . backward-sexp )
+         ("@" . mark-sexp )
+         ("t" . transpose-sexp )
          )
   
   :hook
