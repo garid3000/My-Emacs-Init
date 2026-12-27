@@ -1029,6 +1029,13 @@ and later sets cursor at that point when you open that file.
   ("C-x C-c i"   .  consult-imenu)
   ("C-x C-c f"   .  consult-line)
   ("C-x C-c p"   .  garid/consult-preview-change)
+  ("C-x C-c m"   .  consult-mark)
+  ("C-x C-c o t" .  consult-outline)
+  ("C-x C-c r g" .  consult-ripgrep)
+  ("C-x C-c t" .  consult-todo)
+  ("C-x C-c w" .  consult-flymake)
+  ("C-x C-c e" .  consult-eglot-symbols)
+  ("C-x C-c g" .  consult-goto-line)
 
   )
 ;; :config
@@ -1080,6 +1087,7 @@ and later sets cursor at that point when you open that file.
 ;;              nil                                                     ;;
 ;;              ))))                                                    ;;
 #+end_src
+
 ** =marginalia=
 #+begin_src emacs-lisp
 (use-package marginalia
