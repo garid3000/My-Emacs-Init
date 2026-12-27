@@ -2112,28 +2112,44 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 #+begin_src emacs-lisp
 (use-package python
   ;;:straight t
-  ;; :bind (
-  ;;        ("M-["    . python-nav-backward-defun     )
-  ;;        ("M-]"    . python-nav-forward-defun      )
+  :bind (
+         ;;        ;;        ("M-["    . python-nav-backward-defun     )
+         ;;        ;;        ("M-]"    . python-nav-forward-defun      )
 
- ;;; ;         :repeat-map my/python-repeat-map
-  ;;        ("e"      . python-nav-forward-block      )
-  ;;        ("a"      . python-nav-backward-block     )
-  ;;        ("["      . python-nav-backward-defun     )
-  ;;        ("]"      . python-nav-forward-defun      )
-  ;;        ("p"      . python-nav-backward-statement )
-  ;;        ("n"      . python-nav-forward-statement  )
-  ;;        ("b"      . python-nav-backward-sexp      )
-  ;;        ("f"      . python-nav-forward-sexp       )
+         :repeat-map garid/python-repeat-map
+         ("e"      . python-nav-forward-block      )
+         ("a"      . python-nav-backward-block     )
+         ;;        ("["      . python-nav-backward-defun     )
+         ;;        ("]"      . python-nav-forward-defun      )
+         ;;        ("p"      . python-nav-backward-statement )
+         ;;        ("n"      . python-nav-forward-statement  )
+         ;;        ("b"      . python-nav-backward-sexp      )
+         ;;        ("f"      . python-nav-forward-sexp       )
 
- ;;; ;         :map inferior-python-mode-map
-  ;;        ("C-l"    . comint-clear-buffer)
-
- ;;; ;         )
+         ;;         ;;; ;         :map inferior-python-mode-map
+         ;;        ;;        ("C-l"    . comint-clear-buffer)
+         :repeat-map garid/treesit-repeat-map
+         ("e"      . treesit-end-of-defun      )
+         ("a"      . treesit-beginning-of-defun     )
+         :repeat-map garid/python-indent-repeat-map
+         (">"      . python-indent-shift-right      )
+         ("<"      . python-indent-shift-left     )
+     )
 
 
   :hook
   (python-base-mode-hook . auto-revert-mode)
+  :config
+  ;; (keymap-set python-base-mode-map "M-n"
+  ;;             (define-keymap
+  ;;               "n" #'python-nav-forward-block
+  ;;               "p" #'python-nav-backward-block
+  ;;               "a" #'python-nav-beginning-of-statement
+  ;;               "e" #'python-nav-end-of-statement
+  ;;               "u" #'python-nav-backward-up-list
+  ;;               "U" #'python-nav-up-list
+  ;;               ))
+  ;;)
   )
 
 
