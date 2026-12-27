@@ -1116,7 +1116,7 @@ and later sets cursor at that point when you open that file.
 
 * Org related
 ** Core org
-*** =org=: org-mode configuration                                                  :builtin:
+*** =org=: org-mode configuration                                                   :builtin:
 #+caption: org config
 #+name: lst_org
 #+begin_src emacs-lisp
@@ -1422,7 +1422,7 @@ and later sets cursor at that point when you open that file.
   :hook     (org-mode-hook . org-auto-tangle-mode))
 #+end_src
 
-*** org-babel languages related                                                         :ob:
+*** org-babel languages related                                                        :ob:
 #+begin_src emacs-lisp
 (use-package plantuml-mode :after org :straight t
   :custom
@@ -2326,7 +2326,7 @@ Emacs Speaks Statistics
             (completing-read "Choose: " choices))))
 #+end_src
 
-** =elec-pair=: auto parenthesis pair                                              :builtin:
+** =elec-pair=: auto parenthesis pair                                                :builtin:
 
 - [ ] I might need disable elec-pair mode when in =SPC z r= align-regexp
   which is technically minibuffer, but I do need elec-pair mode in
@@ -2595,7 +2595,7 @@ Similar to vim-signify.
   )
 #+end_src
 
-** =eshell=                                                                        :builtin:
+** =eshell=                                                                          :builtin:
 #+begin_src emacs-lisp
 (use-package eshell
   :straight (:type built-in)
@@ -2654,7 +2654,7 @@ Similar to vim-signify.
   (setopt outline-minor-mode-prefix (kbd "M-o"))
   )
 #+end_src
-** =outline-indent=                                                              :jamescherti:
+** =outline-indent=                                                            :jamescherti:
 #+begin_src emacs-lisp
 (use-package outline-indent
   :straight t
@@ -2682,7 +2682,7 @@ Probably requires external =rg= command.
 #+end_src
 
 * AI helpers:
-** =gptel=                                                                       :by_karthink:
+** =gptel=                                                                     :by_karthink:
 #+begin_src emacs-lisp
 (use-package gptel
   :straight t
@@ -2854,7 +2854,7 @@ Also needed to change home nix:
   )
 #+end_src
 
-** COMMENT =tmr=: timer may ring                                                     :by_prot:
+** COMMENT =tmr=: timer may ring                                                   :by_prot:
 #+begin_src emacs-lisp
 (use-package tmr :straight t :defer t)
 #+end_src
