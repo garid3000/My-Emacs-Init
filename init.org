@@ -1145,24 +1145,10 @@ and later sets cursor at that point when you open that file.
               ("C-S-n"         . org-next-visible-heading       )
               ("M-S-<return>"  . org-insert-todo-heading-respect-content)
               :repeat-map garid/org-repeat
-              ;; ("["             . org-previous-visible-heading   )
-              ;; ("]"             . org-next-visible-heading       )
               ("u"             . org-up-heading                 )
-              ;; ("{"             . org-backward-paragraph         )
-              ;; ("}"             . org-forward-paragraph          )
               ("p"             . org-previous-visible-heading   )
               ("n"             . org-next-visible-heading       )
               )
-
-  ;; ("c"      . org-ctrl-c-ctrl-c              )
-  ;; :exit
-  ;; ("'"         . org-edit-special            )
-  ;; :repeat-map garid/org-repeat-heading
-  ;; ("n"         . org-next-visible-heading    )
-  ;; ("p"         . org-previous-visible-heading)
-  ;; :repeat-map garid/org-repeat-babel-src-block
-  ;; ("n"         . org-babel-next-src-block    )
-  ;; ("p"         . org-babel-previous-src-block)
 
   :custom
   (org-extend-today-until  2                       ) ;; for the night owl
