@@ -149,9 +149,12 @@ run:
    '("w s" . split-window-below)
    '("l"   . consult-buffer)
    '("SPC" . project-find-file)
-   '("a"   . avy-goto-char-2)
-   '("z h"   . highlight-symbol-at-point)
-
+   '("a c" . avy-goto-char-2)
+   '("a a" . avy-goto-line)
+   '("a e" . avy-goto-end-of-line)
+   '("z h" . highlight-symbol-at-point)
+   '("e h" . notmuch-hello)
+   '("u t" . vundo)
    )
   
   (meow-normal-define-key
@@ -221,8 +224,8 @@ run:
 (use-package meow
   :straight t
   :demand t
-  ;;  :init
-  
+  :custom
+  (meow-use-clipboard t)
   :config
   (global-set-key (kbd "<escape>") #'keyboard-quit)
   (meow-setup)
@@ -563,10 +566,28 @@ run:
          ("o" . other-window          )
          ("O" . other-window-backward )
          ("0" . delete-window         )
+         :repeat-map garid/char-forward-backward
+         ("f" . forward-char )
+         ("b" . backward-char )
+         ("n" . next-line )
+         ("p" . previous-line )
+         :repeat-map garid/word-forward-backward
+         ("f" . forward-word )
+         ("b" . backward-word )
+         ("e" . forward-sentence)
+         ("a" . backward-sentence)
+         ("{" . forward-paragraph)
+         ("}" . backward-paragraph)
+         :repeat-map garid/page-forward-backward
+         ("[" . forward-page )
+         ("]" . backward-page )
+         :repeat-map garid/func-forward-backward
+         ("a" . forward-function )
+         ("e" . backward-function )
          )
   
   :hook
-  (after-init-hook . (lambda ()
+  (aflineter-init-hook . (lambda ()
                        (call-process-shell-command
                         "notify-send \"Emacs\" \"Emacs startup initialized\"")))
   )
@@ -2166,7 +2187,11 @@ ref: [[https://emacs.stackexchange.com/a/7989/38482][this answer on emacs-stacke
 
   :hook
   (python-base-mode-hook . code-cells-mode)
-)
+  :config
+  (when-let* ((map (keymap-lookup code-cells-mode-map "C-c %")))
+    (keymap-set code-cells-mode-map "M-p" map)
+    (keymap-unset code-cells-mode-map "C-c %")))
+
 
 #+end_src
 
@@ -2316,7 +2341,11 @@ Emacs Speaks Statistics
 ** =eldoc=                                                                           :builtin:
 #+begin_src emacs-lisp
 (use-package eldoc
-  :straight (:type built-in))
+  :straight (:type built-in)
+  :config
+  (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area)
+)
+  
 #+end_src
 
 ** =xref=                                                                            :builtin:
@@ -2394,6 +2423,7 @@ Emacs Speaks Statistics
 
   :config
   ;; (setq eglot-include-inlay-hints nil)
+  (add-to-list 'eglot-ignored-server-capabilities :semanticTokensProvider)
 
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("pyrefly" "lsp")))
@@ -2582,6 +2612,37 @@ Similar to vim-signify.
 #+begin_src emacs-lisp
 (use-package outline
   :straight (:type built-in)
+  :bind
+  (:map outline-mode-prefix-map
+        ("/ h"  . outline-hide-by-heading-regexp)
+        ("/ s"  . outline-show-by-heading-regexp)
+        ("@"    . outline-mark-subtree)
+        ("<"  . outline-promote)
+        (">"  . outline-demote)
+        ("^"  . outline-move-subtree-up)
+        ("a"  . outline-show-all)
+        ("b"  . outline-backward-same-level)
+        ("c"  . outline-hide-entry)
+        ("d"  . outline-hide-subtree)
+        ("e"  . outline-show-entry)
+        ("f"  . outline-forward-same-level)
+        ("k"  . outline-show-branches)
+        ("l"  . outline-hide-leaves)
+        ("n"  . outline-next-visible-heading)
+        ("o"  . outline-hide-other)
+        ("p"  . outline-previous-visible-heading)
+        ("q"  . outline-hide-sublevels)
+        ("s"  . outline-show-subtree)
+        ("t"  . outline-hide-body)
+        ("u"  . outline-up-heading)
+        ("v"  . outline-move-subtree-down)
+        ("RET"  . outline-insert-heading)
+        ("TAB"  . outline-show-children)
+        )
+
+  
+  :config
+  (setopt outline-minor-mode-prefix (kbd "M-o"))
   )
 #+end_src
 ** =outline-indent=                                                              :jamescherti:
