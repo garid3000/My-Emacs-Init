@@ -1050,7 +1050,7 @@ and later sets cursor at that point when you open that file.
 (use-package embark
   :straight t
   :bind (("C-."    . embark-act                                     )
-         ("M-."    . embark-dwim                                    )
+         ;;("M-."    . embark-dwim                                    )
          ("C-h B"  . embark-bindings                                )
 
          :map embark-general-map
