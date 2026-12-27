@@ -566,6 +566,7 @@ run:
          ("o" . other-window          )
          ("O" . other-window-backward )
          ("0" . delete-window         )
+         ("1" . delete-other-windows         )
          :repeat-map garid/char-forward-backward
          ("f" . forward-char )
          ("b" . backward-char )
